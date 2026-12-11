@@ -25,6 +25,7 @@ namespace PortalSantaCasa.Server.Services
                 {
                     Id = m.Id,
                     DiaDaSemana = m.DiaDaSemana,
+                    Periodo = m.Periodo,
                     Titulo = m.Titulo,
                     Descricao = m.Descricao,
                     ImagemUrl = m.ImagemUrl
@@ -40,6 +41,7 @@ namespace PortalSantaCasa.Server.Services
             {
                 Id = m.Id,
                 DiaDaSemana = m.DiaDaSemana,
+                Periodo = m.Periodo,
                 Titulo = m.Titulo,
                 Descricao = m.Descricao,
                 ImagemUrl = m.ImagemUrl
@@ -51,6 +53,7 @@ namespace PortalSantaCasa.Server.Services
             var entity = new Menu
             {
                 DiaDaSemana = dto.DiaDaSemana,
+                Periodo = dto.Periodo,
                 Titulo = dto.Titulo,
                 Descricao = dto.Descricao,
                 ImagemUrl = await ProcessarMidiasAsync(dto.File)
@@ -76,6 +79,7 @@ namespace PortalSantaCasa.Server.Services
             if (m == null) return false;
 
             m.DiaDaSemana = dto.DiaDaSemana;
+            m.Periodo = dto.Periodo ?? m.Periodo;
             m.Titulo = dto.Titulo;
             m.Descricao = dto.Descricao;
 

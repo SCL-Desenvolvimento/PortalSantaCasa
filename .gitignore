@@ -364,6 +364,8 @@ MigrationBackup/
 FodyWeavers.xsd
 /PortalSantaCasa.Server/Migrations/*
 !/PortalSantaCasa.Server/Migrations/PortalSantaCasaDbContextModelSnapshot.cs
+!/PortalSantaCasa.Server/Migrations/20261211000100_AddMenuPeriod.cs
+!/PortalSantaCasa.Server/Migrations/20261211000100_AddMenuPeriod.sql
 /PortalSantaCasa.Server/Uploads/Documentos
 /PortalSantaCasa.Server/Uploads/Aniversariantes
 /PortalSantaCasa.Server/Uploads/Cardapio

@@ -200,20 +200,18 @@
               </h3>
             </div>
             <div class="widget-content">
-              @if (weeklyMenu.length > 0) {
+              @if (todayMenu; as menu) {
                 <div class="menu-list">
-                  @for (menu of weeklyMenu; track menu) {
-                    <div class="menu-item">
-                      <div class="menu-day">{{ menu.diaDaSemana }}</div>
-                      <div class="menu-details">
-                        <h4 class="menu-title">{{ menu.titulo }}</h4>
-                        <p class="menu-description">{{ menu.descricao }}</p>
-                      </div>
+                  <div class="menu-item">
+                    <div class="menu-day">{{ menu.diaDaSemana }}</div>
+                    <div class="menu-details">
+                      <h4 class="menu-title">{{ menu.titulo }}</h4>
+                      <p>{{ menu.periodLabel }}</p>
+                      <p class="menu-description">{{ menu.descricao }}</p>
                     </div>
-                  }
+                  </div>
                 </div>
-              }
-              @if (weeklyMenu.length === 0) {
+              } @else {
                 <div class="empty-state">
                   <i class="fas fa-utensils"></i>
                   <span>Cardápio não disponível</span>
@@ -401,6 +399,7 @@
           </div>
           <div class="menu-details">
             <h3 class="menu-title">{{ menu.titulo }}</h3>
+            <p>{{ menu.periodLabel }}</p>
             <p class="menu-description">{{ menu.descricao }}</p>
           </div>
         </div>

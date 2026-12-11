@@ -12,14 +12,23 @@ import { BirthdayService } from '../../core/services/birthday.service';
 import { MenuService } from '../../core/services/menu.service';
 import { EventService } from '../../core/services/event.service';
 import { UpcomingBirthday } from '../../models/birthday.model';
-import { Menu } from '../../models/menu.model';
+import { Menu, MENU_PERIOD_LABELS } from '../../models/menu.model';
 import { News } from '../../models/news.model';
 import { Event } from '../../models/event.model';
 import { environment } from '../../../environments/environment';
 import { Banner } from '../../models/banner.model';
 import { BannerService } from '../../core/services/banner.service';
 import { NewsService } from '../../core/services/news.service';
-import { Subscription } from 'rxjs';
+import { Subscription, timer } from 'rxjs';
+
+const menuClock = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  weekday: 'long',
+  hour: 'numeric',
+  hourCycle: 'h23'
+});
+
+type DisplayMenu = Menu & { periodLabel: string };
 
 @Component({
   selector: 'app-home',
@@ -51,12 +60,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   todayBirthdays: UpcomingBirthday[] = [];
   todayBirthdaysCount: number = 0;
   birthdaysUnavailable = false;
-  menuItems: Menu[] = [];
-  weeklyMenu: Menu[] = [];
+  menuItems: DisplayMenu[] = [];
+  todayMenu?: DisplayMenu;
   events: Event[] = [];
   upcomingEvents: Event[] = [];
   latestNews: News[] = [];
   private routeSubscription?: Subscription;
+  private menuClockSubscription?: Subscription;
   private destroyed = false;
 
   constructor(
@@ -72,6 +82,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadAllData();
+    const minute = 60_000;
+    this.menuClockSubscription = timer(minute - Date.now() % minute, minute)
+      .subscribe(() => this.updateTodaysMenu());
     this.loadNews();
     this.startNewsAutoSlide();
     this.routeSubscription = this.route.queryParamMap.subscribe(params => {
@@ -87,6 +100,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.clearIntervals();
     this.clearNewsInterval();
     this.routeSubscription?.unsubscribe();
+    this.menuClockSubscription?.unsubscribe();
   }
 
   // ===== DATA LOADING =====
@@ -141,26 +155,30 @@ export class HomeComponent implements OnInit, OnDestroy {
       next: (data) => {
         this.menuItems = data.map(menu => ({
           ...menu,
-          imagemUrl: `${environment.serverUrl}${menu.imagemUrl}`
+          periodLabel: MENU_PERIOD_LABELS[menu.periodo],
+          imagemUrl: menu.imagemUrl ? `${environment.serverUrl}${menu.imagemUrl}` : ''
         }));
 
-        // Obter o nome do dia da semana atual em português
-        const diasSemana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-        const today = new Date();
-        const todayName = diasSemana[today.getDay()];
-
-        // Pegar apenas o menu do dia atual para o widget
-        this.weeklyMenu = this.menuItems.filter(menu => menu.diaDaSemana.toLowerCase() === todayName);
-
-        // Se quiser apenas 1 item
-        if (this.weeklyMenu.length > 1) {
-          this.weeklyMenu = [this.weeklyMenu[0]];
-        }
+        this.updateTodaysMenu();
       },
       error: (err) => {
         console.error('Erro ao buscar cardápio', err);
       }
     });
+  }
+
+  private updateTodaysMenu(): void {
+    // Obter o dia e a hora no fuso do portal.
+    const parts = menuClock.formatToParts(new Date());
+    const normalizeDay = (day: string) => day.trim().toLowerCase().replace(/-feira$/, '');
+    const today = normalizeDay(parts.find(part => part.type === 'weekday')?.value ?? '');
+    const hour = Number(parts.find(part => part.type === 'hour')?.value);
+    const period = hour >= 18 ? 'Janta' : 'Diurno';
+
+    // Pegar apenas o menu do dia atual para o widget.
+    const menusForToday = this.menuItems.filter(menu => normalizeDay(menu.diaDaSemana) === today);
+    this.todayMenu = menusForToday.find(menu => menu.periodo === period)
+      ?? menusForToday.find(menu => menu.periodo === 'DiaTodo');
   }
 
   loadEvents(): void {

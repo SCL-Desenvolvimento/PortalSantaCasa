@@ -3,6 +3,9 @@ import { ComponentTestModule } from '../../../testing/component-test.module';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { of } from 'rxjs';
+import { MenuService } from '../../core/services/menu.service';
+import { Menu } from '../../models/menu.model';
 
 import { HomeComponent } from './home.component';
 
@@ -59,6 +62,39 @@ describe('HomeComponent', () => {
         for (const duration of [0, -1, NaN, Infinity]) {
             component.banners = [banner(1, duration)];
             expect(component.getCurrentSlideDuration()).toBe(5000);
+        }
+    });
+
+    it('changes to dinner at 18h in São Paulo and rolls over to the next day', () => {
+        const menus: Menu[] = [
+            { id: 1, diaDaSemana: 'Segunda-feira', periodo: 'Diurno', titulo: 'Almoço', descricao: '', imagemUrl: '' },
+            { id: 2, diaDaSemana: 'Segunda', periodo: 'Janta', titulo: 'Janta', descricao: '', imagemUrl: '' },
+            { id: 3, diaDaSemana: 'Terça', periodo: 'DiaTodo', titulo: 'Cardápio único', descricao: '', imagemUrl: '' }
+        ];
+        vi.spyOn(TestBed.inject(MenuService), 'getMenu').mockReturnValue(of(menus));
+        vi.useFakeTimers();
+        try {
+            vi.setSystemTime(new Date('2026-12-07T20:59:59Z'));
+            fixture.detectChanges();
+            const menuTitle = () => fixture.nativeElement.querySelector('.menu-widget .menu-title')?.textContent;
+            expect(menuTitle()).toBe('Almoço');
+
+            vi.advanceTimersByTime(1_000);
+            fixture.detectChanges();
+            expect(menuTitle()).toBe('Janta');
+
+            vi.setSystemTime(new Date('2026-12-08T02:59:00Z'));
+            vi.advanceTimersByTime(60_000);
+            fixture.detectChanges();
+            expect(menuTitle()).toBe('Cardápio único');
+
+            vi.setSystemTime(new Date('2026-12-08T20:59:00Z'));
+            vi.advanceTimersByTime(60_000);
+            fixture.detectChanges();
+            expect(menuTitle()).toBe('Cardápio único');
+        } finally {
+            fixture.destroy();
+            vi.useRealTimers();
         }
     });
 

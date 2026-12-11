@@ -57,6 +57,7 @@ namespace PortalSantaCasa.Server.Context
             modelBuilder.Entity<Benefit>().ToTable("benefits");
             modelBuilder.Entity<InternalAnnouncement>().ToTable("internalannouncements");
             modelBuilder.Entity<Menu>().ToTable("menus");
+            modelBuilder.Entity<Menu>().Property(menu => menu.Periodo).HasMaxLength(7).HasDefaultValue(MenuPeriod.DiaTodo);
             modelBuilder.Entity<News>().ToTable("news");
             modelBuilder.Entity<Notification>().ToTable("notifications");
             modelBuilder.Entity<Player>().ToTable("player");

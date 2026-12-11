@@ -61,10 +61,14 @@
   },
   "overrides": {
     "@angular/build": {
+      "beasties": "^0.5.7",
       "piscina": "5.3.2"
     },
-    "glob": "^14.0.4",
-    "minimatch": "^11.0.6"
+    "@angular/cli": {
+      "tar": "^8.0.2"
+    },
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.10"
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,
