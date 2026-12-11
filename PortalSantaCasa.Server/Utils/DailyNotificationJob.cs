@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PortalSantaCasa.Server.Context;
 using PortalSantaCasa.Server.DTOs;
+using PortalSantaCasa.Server.Entities;
 using PortalSantaCasa.Server.Interfaces;
 using PortalSantaCasa.Server.Services;
 
@@ -59,7 +60,7 @@ namespace PortalSantaCasa.Server.Utils
 
             // 1️⃣ Cardápio do dia
             var menus = await context.Menus
-                .Where(m => m.DiaDaSemana.ToLower() == todayDayOfWeek)
+                .Where(m => m.DiaDaSemana.ToLower() == todayDayOfWeek && m.Periodo != MenuPeriod.Janta)
                 .ToListAsync(stoppingToken);
 
             foreach (var m in menus)

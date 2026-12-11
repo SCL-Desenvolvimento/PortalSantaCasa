@@ -105,14 +105,22 @@ public class ContentAndSearchTests
     }
 
     [Fact]
-    public async Task MenusCrudPersistsDeletionWithoutNotifications()
+    public async Task MenusCrudPreservesPeriodsAndPersistsDeletionWithoutNotifications()
     {
         using var db = TestSupport.Database(); var service = new MenuService(db, TestSupport.Stub<INotificationService>());
         var created = new Menu { Id = 1, DiaDaSemana = "Segunda-feira", Titulo = "Lunch", Descricao = "test", ImagemUrl = "Uploads/Cardapio/nonexistent.png" };
         db.Menus.Add(created); await db.SaveChangesAsync();
-        Assert.Single(await service.GetAllAsync());
-        Assert.True(await service.UpdateAsync(created.Id, new MenuUpdateDto { DiaDaSemana = "Segunda-feira", Titulo = "Updated", Descricao = "test" }));
-        Assert.Equal("Updated", (await service.GetByIdAsync(created.Id))!.Titulo);
+        Assert.Equal(MenuPeriod.DiaTodo, Assert.Single(await service.GetAllAsync()).Periodo);
+
+        var update = new MenuUpdateDto { DiaDaSemana = "Segunda-feira", Titulo = "Updated", Descricao = "test", Periodo = MenuPeriod.Janta };
+        Assert.True(await service.UpdateAsync(created.Id, update));
+        Assert.Equal(MenuPeriod.Janta, Assert.Single(await service.GetAllAsync()).Periodo);
+
+        update.Periodo = null;
+        Assert.True(await service.UpdateAsync(created.Id, update));
+        var saved = await service.GetByIdAsync(created.Id);
+        Assert.Equal("Updated", saved!.Titulo);
+        Assert.Equal(MenuPeriod.Janta, saved.Periodo);
         Assert.True(await service.DeleteAsync(created.Id)); Assert.False(await service.DeleteAsync(created.Id)); Assert.Empty(await db.Menus.ToListAsync());
     }
 

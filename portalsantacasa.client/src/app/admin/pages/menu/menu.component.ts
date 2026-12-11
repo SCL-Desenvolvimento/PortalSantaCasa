@@ -1,7 +1,7 @@
 import { Component, OnInit } from "@angular/core";
 import { environment } from "../../../../environments/environment";
 import { MenuService } from "../../../core/services/menu.service";
-import { Menu } from "../../../models/menu.model";
+import { Menu, MENU_PERIOD_LABELS } from "../../../models/menu.model";
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
 import { ToastrService } from 'ngx-toastr';
 
@@ -39,6 +39,8 @@ export class MenuComponent implements OnInit {
 
   diasDaSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   diasComItens: string[] = [];
+  readonly periodLabels = MENU_PERIOD_LABELS;
+  readonly periodOptions = Object.entries(MENU_PERIOD_LABELS);
 
   constructor(private menuService: MenuService, private toastr: ToastrService) { }
 
@@ -47,7 +49,7 @@ export class MenuComponent implements OnInit {
   }
 
   private getEmptyMenu(): Menu {
-    return { id: 0, diaDaSemana: '', titulo: '', descricao: '', imagemUrl: '' };
+    return { id: 0, diaDaSemana: '', periodo: 'DiaTodo', titulo: '', descricao: '', imagemUrl: '' };
   }
 
   // =====================
@@ -96,6 +98,7 @@ export class MenuComponent implements OnInit {
     formData.append('titulo', this.menuFormData.titulo);
     formData.append('descricao', this.menuFormData.descricao);
     formData.append('diaDaSemana', this.menuFormData.diaDaSemana);
+    formData.append('periodo', this.menuFormData.periodo);
 
     if (this.imageFile) {
       formData.append('file', this.imageFile, this.imageFile.name);

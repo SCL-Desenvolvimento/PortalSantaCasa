@@ -98,6 +98,10 @@
                     <i class="fas fa-calendar-day"></i>
                     <span>{{ item.diaDaSemana }}</span>
                   </div>
+                  <div class="menu-detail">
+                    <i class="fas fa-clock" aria-hidden="true"></i>
+                    <span>{{ periodLabels[item.periodo] }}</span>
+                  </div>
                 </div>
               </div>
               <div class="menu-actions">
@@ -160,7 +164,7 @@
                   <div class="day-items">
                     @for (item of getMenuItemsForDay(dia); track item) {
                       <div class="day-item">
-                        <span class="item-title">{{ item.titulo }}</span>
+                        <span class="item-title">{{ item.titulo }} ({{ periodLabels[item.periodo] }})</span>
                       </div>
                     }
                   </div>
@@ -226,6 +230,20 @@
                         <option [value]="dia">{{ dia }}</option>
                       }
                     </select>
+                  </div>
+                  <div class="form-group full-width">
+                    <label class="form-label" for="menuPeriodo">Período *</label>
+                    <select id="menuPeriodo"
+                      class="form-input"
+                      [(ngModel)]="menuFormData.periodo"
+                      name="periodo"
+                      aria-describedby="menuPeriodoAjuda"
+                      required>
+                      @for (period of periodOptions; track period[0]) {
+                        <option [value]="period[0]">{{ period[1] }}</option>
+                      }
+                    </select>
+                    <small id="menuPeriodoAjuda">Cadastre dois itens no mesmo dia para separar o cardápio até 18h da janta.</small>
                   </div>
                   <div class="form-group full-width">
                     <label class="form-label">Imagem</label>
