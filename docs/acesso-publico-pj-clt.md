@@ -12,7 +12,7 @@ O usuário Oracle precisa ter acesso de leitura às tabelas `USUARIOS` e `PRESTA
 
 ## Produção
 
-1. Execute **uma vez**, no MySQL do portal existente, `PortalSantaCasa.Server/Migrations/20261014000100_AddAccessLogEmploymentType.sql`, antes de subir a nova versão. Ele adiciona `EmploymentType`, atribui `CLT` aos acessos históricos e registra a migration no histórico do EF. A configuração de produção mantém `Database:ApplyMigrationsOnStartup=false`. O script pressupõe que a tabela `publicaccesslogs` já existe.
+1. O servidor aplica as migrations pendentes do EF Core no MySQL do portal existente antes de aceitar requisições. Quando uma alteração mudar o schema, gere a migration no desenvolvimento e versione os arquivos `.cs` gerados junto com o snapshot. O usuário MySQL do portal precisa ter permissão para executar as alterações de schema.
 2. Preencha no `.env` de produção as connection strings completas `PORTAL_SCL_CONNECTION_STRING`, `RH_CONNECTION_STRING`, `REDIS_CONNECTION_STRING` e `ORACLE_PJ_CONNECTION_STRING`. Os arquivos `.env` e `.env.example` incluem os modelos. Mantenha o banco, usuário e senha da conexão do portal consistentes com `MYSQL_DATABASE`, `MYSQL_USER` e `MYSQL_PASSWORD`, usados pelo serviço MySQL. A conexão Oracle segue este formato:
 
    ```dotenv
