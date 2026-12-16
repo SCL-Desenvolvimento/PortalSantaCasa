@@ -1,7 +1,7 @@
 export const MENU_PERIOD_LABELS = {
   DiaTodo: 'Dia todo',
-  Diurno: 'Até 18h',
-  Janta: 'Janta a partir das 18h'
+  Diurno: 'Almoço',
+  Janta: 'Jantar'
 } as const;
 
 export type MenuPeriod = keyof typeof MENU_PERIOD_LABELS;

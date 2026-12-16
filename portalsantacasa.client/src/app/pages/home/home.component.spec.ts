@@ -78,6 +78,8 @@ describe('HomeComponent', () => {
             fixture.detectChanges();
             const menuTitle = () => fixture.nativeElement.querySelector('.menu-widget .menu-title')?.textContent;
             expect(menuTitle()).toBe('Almoço');
+            const details: HTMLElement = fixture.nativeElement.querySelector('.menu-widget .menu-details');
+            expect(Array.from(details.children, child => child.className)).toEqual(['menu-title', 'menu-description']);
 
             vi.advanceTimersByTime(1_000);
             fixture.detectChanges();
