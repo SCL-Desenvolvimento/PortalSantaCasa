@@ -33,6 +33,7 @@ describe('MenuComponent', () => {
         await fixture.whenStable();
 
         const period: HTMLSelectElement = fixture.nativeElement.querySelector('#menuPeriodo');
+        expect(Array.from(period.options, option => option.text)).toEqual(['Dia todo', 'Almoço', 'Jantar']);
         expect(period.value).toBe('DiaTodo');
         period.value = 'Janta';
         period.dispatchEvent(new Event('change'));
