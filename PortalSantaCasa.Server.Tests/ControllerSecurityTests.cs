@@ -19,6 +19,14 @@ namespace PortalSantaCasa.Server.Tests;
 public class ControllerSecurityTests
 {
     [Fact]
+    public void SipatVoterHistoryRequiresAnAdministrator()
+    {
+        var action = typeof(SipatController).GetMethod(nameof(SipatController.GetVoterHistory))!;
+        Assert.Equal("admin,Admin", action.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
+        Assert.False(action.IsDefined(typeof(AllowAnonymousAttribute)));
+    }
+
+    [Fact]
     public void EveryWriteEndpointRequiresAuthenticationExceptExplicitPublicCollectionRoutes()
     {
         var allowedAnonymous = new HashSet<string> { "AuthController.Login", "PointsController.Register", "PublicAccessLogController.Create", "SipatController.Identify", "SipatController.Vote" };

@@ -39,6 +39,18 @@ export interface SipatAvailability {
   nextChangeAt: string | null;
 }
 
+export interface SipatVoterHistoryEntry {
+  chapa: string;
+  name: string | null;
+  sector: string | null;
+}
+
+export interface SipatVoterHistory {
+  election: SipatElection;
+  voters: SipatVoterHistoryEntry[];
+  directoryUnavailable: boolean;
+}
+
 const brasiliaDate = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short'
 });

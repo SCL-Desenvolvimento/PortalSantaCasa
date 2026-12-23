@@ -81,6 +81,8 @@ public class PjAccessLogTests
     {
         public Task<EmployeeIdentityDto?> FindAsync(string chapa, CancellationToken cancellationToken = default)
             => throw new InvalidOperationException("PJ must not query RH.");
+        public Task<IReadOnlyDictionary<string, EmployeeIdentityDto>> FindManyAsync(IReadOnlyCollection<string> chapas, CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("PJ must not query RH.");
     }
 
     private sealed class Contractors : IPjDirectory

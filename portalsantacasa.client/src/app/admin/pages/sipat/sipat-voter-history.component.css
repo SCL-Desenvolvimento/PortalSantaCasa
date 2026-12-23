@@ -1,0 +1,52 @@
+:host { display: block; }
+.voter-history { color: var(--admin-ink); min-width: 0; }
+.history-header { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.history-header a { flex-shrink: 0; text-decoration: none; }
+.history-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, .42fr); gap: 16px; margin-bottom: 16px; }
+.history-election, .history-total { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-radius); box-shadow: var(--admin-shadow); padding: 23px; min-width: 0; }
+.history-election h2 { font-size: 22px; font-weight: 750; margin: 0 0 8px; overflow-wrap: anywhere; }
+.history-election p { color: var(--admin-muted); margin: 0 0 4px; font-size: 14px; line-height: 1.6; }
+.history-election p i { color: var(--admin-primary-dark); margin-right: 6px; }
+.history-election small { color: var(--admin-muted); font-size: 12px; }
+.history-total { display: flex; align-items: center; gap: 15px; }
+.history-total-icon { display: grid; place-items: center; flex-shrink: 0; width: 56px; height: 56px; border-radius: 13px; color: #08734a; background: #e0f8ec; font-size: 22px; }
+.history-total strong { display: block; line-height: 1.1; font-size: 28px; font-weight: 750; }
+.history-total div span { display: block; color: var(--admin-muted); margin-top: 5px; font-size: 13px; }
+.history-note, .history-warning { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; border-radius: var(--admin-radius-sm); background: var(--admin-primary-light); color: var(--admin-primary-dark); margin: 0 0 16px; font-size: 14px; line-height: 1.5; }
+.history-warning { color: #865a10; background: #fff5df; }
+.table-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-radius); box-shadow: var(--admin-shadow); overflow: hidden; }
+.history-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; }
+.history-toolbar .search-box { position: relative; flex: 1; min-width: 0; }
+.history-toolbar .search-box input { width: 100%; padding-left: 40px; }
+.history-toolbar .btn { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.history-table { width: 100%; border-collapse: collapse; min-width: 520px; text-align: left; }
+.history-table th { background: var(--admin-canvas); color: var(--admin-muted); font-size: 13px; font-weight: 700; padding: 14px 20px; }
+.history-table td { border-top: 1px solid var(--admin-border); padding: 15px 20px; font-size: 14px; overflow-wrap: anywhere; }
+.history-table tbody tr:hover { background: #f8fbfd; }
+.history-chapa { font-weight: 650; font-variant-numeric: tabular-nums; }
+.history-table .history-empty { padding: 48px 20px; color: var(--admin-muted); text-align: center; }
+.history-empty i, .history-state > i { display: block; color: #91a8bb; font-size: 32px; margin-bottom: 12px; }
+.history-empty strong, .history-empty span { display: block; margin-top: 8px; }
+.history-empty strong { color: var(--admin-ink); font-size: 16px; }
+.history-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; color: var(--admin-muted); border-top: 1px solid var(--admin-border); padding: 16px 20px; font-size: 13px; }
+.history-page-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.history-state { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-radius); padding: 48px 20px; text-align: center; color: var(--admin-muted); }
+.history-state h2 { color: var(--admin-ink); font-size: 18px; margin: 0 0 18px; }
+.history-state p { margin: 0; }
+@media (max-width: 768px) {
+  .history-header { flex-direction: column; align-items: stretch; }
+  .history-header a { justify-content: center; }
+  .history-overview { grid-template-columns: 1fr; }
+  .history-election, .history-total { padding: 18px; }
+  .history-toolbar { flex-wrap: wrap; padding: 14px; }
+  .history-toolbar .search-box { flex: 1 1 100%; }
+  .history-toolbar .btn { justify-content: center; width: 100%; }
+  .history-pagination { justify-content: center; }
+  .history-page-controls { justify-content: center; }
+}
+@media (max-width: 580px) {
+  .history-table { table-layout: fixed; min-width: 0; }
+  .history-table th, .history-table td { padding: 12px 9px; font-size: 12px; overflow-wrap: anywhere; }
+  .history-table th:first-child { width: 23%; }
+  .history-table th:nth-child(2) { width: 42%; }
+}

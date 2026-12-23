@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { catchError, concat, expand, map, merge, Observable, of, shareReplay, Subject, switchMap, timeout, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { SipatAdminCandidate, SipatAdminElection, SipatAvailability, SipatCandidate, SipatElectionInput, SipatEmployee } from '../../models/sipat.model';
+import { SipatAdminCandidate, SipatAdminElection, SipatAvailability, SipatCandidate, SipatElectionInput, SipatEmployee, SipatVoterHistory } from '../../models/sipat.model';
 
 @Injectable({ providedIn: 'root' })
 export class SipatService {
@@ -57,6 +57,10 @@ export class SipatService {
 
   getAdminCandidates(electionId: number): Observable<SipatAdminCandidate[]> {
     return this.http.get<SipatAdminCandidate[]>(`${this.apiUrl}/admin/elections/${electionId}/candidates`);
+  }
+
+  getVoterHistory(electionId: number): Observable<SipatVoterHistory> {
+    return this.http.get<SipatVoterHistory>(`${this.apiUrl}/admin/elections/${electionId}/voters`);
   }
 
   save(electionId: number, candidate: FormData, id: number | null): Observable<SipatAdminCandidate> {

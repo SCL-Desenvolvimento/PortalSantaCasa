@@ -96,6 +96,29 @@ public class SipatVotingService(PortalSantaCasaDbContext context, IEmployeeDirec
             .Select(c => new SipatAdminCandidateDto(c.Id, c.Name, c.Position, c.PhotoUrl, c.VoteCount))
             .ToListAsync(cancellationToken);
 
+    public async Task<SipatVoterHistoryDto?> GetVoterHistoryAsync(int electionId, CancellationToken cancellationToken)
+    {
+        var election = await context.SipatElections.AsNoTracking().SingleOrDefaultAsync(e => e.Id == electionId, cancellationToken);
+        if (election is null) return null;
+
+        var chapas = await context.SipatVoters.AsNoTracking().Where(v => v.ElectionId == electionId)
+            .OrderBy(v => v.Chapa).Select(v => v.Chapa).ToListAsync(cancellationToken);
+        IReadOnlyDictionary<string, EmployeeIdentityDto> directory = new Dictionary<string, EmployeeIdentityDto>();
+        var directoryUnavailable = false;
+        if (chapas.Count > 0)
+        {
+            try { directory = await employees.FindManyAsync(chapas, cancellationToken); }
+            catch (EmployeeDirectoryUnavailableException) { directoryUnavailable = true; }
+        }
+
+        var voters = chapas.Select(chapa =>
+        {
+            var employee = directory.GetValueOrDefault(chapa);
+            return new SipatVoterHistoryEntryDto(chapa, employee?.Name, string.IsNullOrWhiteSpace(employee?.Sector) ? null : employee.Sector);
+        }).ToList();
+        return new SipatVoterHistoryDto(ToElectionDto(election), voters, directoryUnavailable);
+    }
+
     public async Task<SipatEmployeeDto> IdentifyAsync(int electionId, string chapa, CancellationToken cancellationToken)
     {
         await RequireOpenAsync(electionId, cancellationToken);

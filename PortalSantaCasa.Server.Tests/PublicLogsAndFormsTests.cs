@@ -70,6 +70,8 @@ public class PublicLogsAndFormsTests
     {
         public Task<EmployeeIdentityDto?> FindAsync(string chapa, CancellationToken cancellationToken = default)
             => Task.FromResult<EmployeeIdentityDto?>(chapa.Trim() == "1" ? new("1", "Person", "TI") : null);
+        public Task<IReadOnlyDictionary<string, EmployeeIdentityDto>> FindManyAsync(IReadOnlyCollection<string> chapas, CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("Unexpected batch lookup.");
     }
 
     [Fact]
@@ -90,6 +92,8 @@ public class PublicLogsAndFormsTests
     private sealed class UnavailableEmployees : IEmployeeDirectory
     {
         public Task<EmployeeIdentityDto?> FindAsync(string chapa, CancellationToken cancellationToken = default)
+            => throw new EmployeeDirectoryUnavailableException();
+        public Task<IReadOnlyDictionary<string, EmployeeIdentityDto>> FindManyAsync(IReadOnlyCollection<string> chapas, CancellationToken cancellationToken = default)
             => throw new EmployeeDirectoryUnavailableException();
     }
 }

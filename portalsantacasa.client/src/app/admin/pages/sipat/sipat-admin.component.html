@@ -37,6 +37,7 @@
     </div>
     <div class="toolbar-actions">
       <button type="button" class="btn btn-secondary" (click)="load(); loadElections()" [disabled]="loading || showForm || showElectionForm || deletingId !== null"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button>
+      <a class="btn btn-secondary" [routerLink]="['/admin/sipat', election.id, 'historico']"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Histórico de votação</a>
       @if (election.status === 'open') {
         <a class="btn btn-primary-modern" routerLink="/sipat"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Acessar votação</a>
       }
@@ -86,6 +87,7 @@
             <h3>{{ election.title }}</h3>
             <div class="election-card-dates"><span><i class="fas fa-calendar-day" aria-hidden="true"></i><span>Início<strong>{{ formatDate(election.startsAtUtc) }}</strong></span></span><span><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Término<strong>{{ formatDate(election.endsAtUtc) }}</strong></span></span></div>
             <div class="election-metrics"><span><i class="fas fa-users" aria-hidden="true"></i> <strong>{{ election.candidateCount }}</strong> {{ election.candidateCount === 1 ? 'candidato' : 'candidatos' }}</span><span><i class="fas fa-check" aria-hidden="true"></i> <strong>{{ election.voteCount }}</strong> {{ election.voteCount === 1 ? 'voto' : 'votos' }}</span></div>
+            <a class="election-history-link" [routerLink]="['/admin/sipat', election.id, 'historico']" [attr.aria-label]="'Histórico de votação de ' + election.title"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Histórico de votação <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
             <div class="election-card-actions"><button class="btn-primary-modern" type="button" (click)="openElection(election)" [disabled]="showElectionForm">Gerenciar candidatos <i class="fas fa-arrow-right" aria-hidden="true"></i></button><button class="action-btn edit" type="button" (click)="editElection(election)" title="Editar votação" [attr.aria-label]="'Editar ' + election.title" [disabled]="showElectionForm"><i class="fas fa-edit" aria-hidden="true"></i></button></div>
           </article>
         }

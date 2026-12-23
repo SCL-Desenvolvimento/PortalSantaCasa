@@ -51,4 +51,11 @@ describe('SipatService', () => {
     expect(vote.request.body).toEqual({ electionId: 2, chapa: '00012', candidateId: 9 });
     vote.flush(null, { status: 204, statusText: 'No Content' });
   });
+
+  it('requests the participation history for the selected election through the administrative API', () => {
+    service.getVoterHistory(7).subscribe();
+    const request = http.expectOne(`${base}/admin/elections/7/voters`);
+    expect(request.request.method).toBe('GET');
+    request.flush({ election: { id: 7, title: 'SIPAT 2026' }, voters: [], directoryUnavailable: false });
+  });
 });
