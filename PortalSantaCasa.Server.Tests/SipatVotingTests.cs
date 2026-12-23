@@ -49,6 +49,39 @@ public class SipatVotingTests
     }
 
     [Fact]
+    public async Task HistoryListsOnlyVotersOfTheSelectedElectionAndPreservesUnknownChapas()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new PortalSantaCasaDbContext(new DbContextOptionsBuilder<PortalSantaCasaDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        var start = new DateTimeOffset(2026, 12, 22, 13, 0, 0, TimeSpan.Zero);
+        db.SipatElections.AddRange(Election(1, start, start.AddHours(1)), Election(2, start.AddHours(1), start.AddHours(2)), Election(3, start.AddHours(2), start.AddHours(3)));
+        db.SipatVoters.AddRange(new SipatVoter { ElectionId = 1, Chapa = "00012" }, new SipatVoter { ElectionId = 1, Chapa = "00099" }, new SipatVoter { ElectionId = 2, Chapa = "00050" });
+        await db.SaveChangesAsync();
+        var directory = new EmployeeDirectory();
+        var service = new SipatVotingService(db, directory);
+
+        Assert.Null(await service.GetVoterHistoryAsync(999, default));
+        Assert.Empty((await service.GetVoterHistoryAsync(3, default))!.Voters);
+        Assert.Null(directory.LastBatch);
+        var history = await service.GetVoterHistoryAsync(1, default);
+        Assert.NotNull(history);
+        Assert.Equal(1, history.Election.Id);
+        Assert.False(history.DirectoryUnavailable);
+        Assert.Equal(new[] { "00012", "00099" }, directory.LastBatch);
+        Assert.Collection(history.Voters,
+            voter => Assert.Equal(new SipatVoterHistoryEntryDto("00012", "Colaborador", "Setor"), voter),
+            voter => Assert.Equal(new SipatVoterHistoryEntryDto("00099", null, null), voter));
+        Assert.Equal(new[] { "Chapa", "Name", "Sector" }, typeof(SipatVoterHistoryEntryDto).GetProperties().Select(p => p.Name));
+
+        var unavailable = await new SipatVotingService(db, new EmployeeDirectory(batchUnavailable: true)).GetVoterHistoryAsync(1, default);
+        Assert.True(unavailable!.DirectoryUnavailable);
+        Assert.Equal(new[] { "00012", "00099" }, unavailable.Voters.Select(v => v.Chapa));
+        Assert.All(unavailable.Voters, voter => Assert.Null(voter.Name));
+    }
+
+    [Fact]
     public async Task InvalidCandidateOrUnknownChapaDoesNotConsumeVote()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -321,12 +354,24 @@ public class SipatVotingTests
         public override DateTimeOffset GetUtcNow() => Current;
     }
 
-    private sealed class EmployeeDirectory(Action? onLookup = null) : IEmployeeDirectory
+    private sealed class EmployeeDirectory(Action? onLookup = null, bool batchUnavailable = false) : IEmployeeDirectory
     {
+        public IReadOnlyCollection<string>? LastBatch { get; private set; }
+
         public Task<EmployeeIdentityDto?> FindAsync(string chapa, CancellationToken cancellationToken = default)
         {
             onLookup?.Invoke();
             return Task.FromResult<EmployeeIdentityDto?>(chapa is "12" or "00012" ? new("00012", "Colaborador", "Setor") : null);
+        }
+
+        public Task<IReadOnlyDictionary<string, EmployeeIdentityDto>> FindManyAsync(IReadOnlyCollection<string> chapas, CancellationToken cancellationToken = default)
+        {
+            LastBatch = chapas.ToArray();
+            if (batchUnavailable) throw new EmployeeDirectoryUnavailableException();
+            IReadOnlyDictionary<string, EmployeeIdentityDto> result = chapas.Contains("00012")
+                ? new Dictionary<string, EmployeeIdentityDto> { ["00012"] = new("00012", "Colaborador", "Setor") }
+                : new Dictionary<string, EmployeeIdentityDto>();
+            return Task.FromResult(result);
         }
     }
 }

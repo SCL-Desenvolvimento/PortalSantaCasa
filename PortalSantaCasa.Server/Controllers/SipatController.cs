@@ -80,6 +80,14 @@ public class SipatController(SipatVotingService service) : ControllerBase
         Ok(await service.GetAdminCandidatesAsync(electionId, cancellationToken));
 
     [Authorize(Roles = "admin,Admin")]
+    [HttpGet("admin/elections/{electionId:int}/voters")]
+    public async Task<IActionResult> GetVoterHistory(int electionId, CancellationToken cancellationToken)
+    {
+        var history = await service.GetVoterHistoryAsync(electionId, cancellationToken);
+        return history is null ? NotFound(new { error = "Votação não encontrada." }) : Ok(history);
+    }
+
+    [Authorize(Roles = "admin,Admin")]
     [HttpPost("admin/elections/{electionId:int}/candidates")]
     public async Task<IActionResult> Create(int electionId, [FromForm] SipatCandidateInputDto dto, CancellationToken cancellationToken)
     {

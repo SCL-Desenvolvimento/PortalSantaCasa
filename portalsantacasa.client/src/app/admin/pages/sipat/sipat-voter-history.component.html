@@ -1,0 +1,65 @@
+<section class="voter-history" aria-labelledby="history-title">
+  <header class="page-header history-header">
+    <div>
+      <h1 id="history-title" class="page-title"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Histórico de votação</h1>
+      <p class="page-subtitle">Consulte os colaboradores que participaram desta votação.</p>
+    </div>
+    <a routerLink="/admin/sipat" class="btn-primary-modern"><i class="fas fa-arrow-left" aria-hidden="true"></i> Voltar às votações</a>
+  </header>
+
+  @if (loading) {
+    <div class="history-state" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Carregando histórico de votação...</p></div>
+  } @else if (errorMessage) {
+    <div class="history-state" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><h2>{{ errorMessage }}</h2><button class="btn btn-secondary" type="button" (click)="load()">Tentar novamente</button></div>
+  } @else if (history; as data) {
+    <section class="history-overview" aria-label="Resumo da votação">
+      <div class="history-election">
+        <h2>{{ data.election.title }}</h2>
+        <p><i class="fas fa-calendar-alt" aria-hidden="true"></i> {{ formatDate(data.election.startsAtUtc) }} até {{ formatDate(data.election.endsAtUtc) }}</p>
+        <small>Horário de Brasília</small>
+      </div>
+      <div class="history-total">
+        <span class="history-total-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+        <div><strong>{{ total }}</strong><span>{{ total === 1 ? 'Colaborador que votou' : 'Colaboradores que votaram' }}</span></div>
+      </div>
+    </section>
+
+    <p class="history-note"><i class="fas fa-lock" aria-hidden="true"></i> O sigilo do voto está preservado. Nome e setor dos participantes são consultados no TOTVS.</p>
+    @if (data.directoryUnavailable) {
+      <p class="history-warning" role="status"><i class="fas fa-circle-info" aria-hidden="true"></i> O TOTVS está indisponível. As chapas registradas estão disponíveis para consulta. Atualize para obter nomes e setores.</p>
+    }
+
+    <section class="table-card" aria-label="Colaboradores que votaram">
+      <div class="history-toolbar">
+        <div class="search-box">
+          <label for="history-search" class="visually-hidden">Buscar colaborador</label>
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input id="history-search" type="search" [ngModel]="search" (ngModelChange)="applyFilter($event)" placeholder="Buscar por nome, chapa ou setor...">
+        </div>
+        <button class="btn btn-secondary" type="button" (click)="load()"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button>
+      </div>
+      <div class="table-responsive">
+        <table class="history-table">
+          <thead><tr><th scope="col">Chapa (RE)</th><th scope="col">Nome do colaborador</th><th scope="col">Setor</th></tr></thead>
+          <tbody>
+            @for (voter of visibleVoters; track voter.chapa) {
+              <tr><td class="history-chapa">{{ voter.chapa }}</td><td>{{ voter.name || (data.directoryUnavailable ? 'Consulta indisponível' : 'Cadastro não identificado no RH') }}</td><td>{{ voter.sector || '—' }}</td></tr>
+            } @empty {
+              <tr><td colspan="3" class="history-empty"><i class="fas fa-users" aria-hidden="true"></i><strong>{{ total ? 'Nenhum colaborador encontrado' : 'Nenhum voto registrado' }}</strong><span>{{ total ? 'Tente ajustar a busca.' : 'Os colaboradores que votarem nesta edição aparecerão aqui.' }}</span></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="history-pagination">
+        <span role="status">Mostrando {{ firstVisible }}–{{ lastVisible }} de {{ filteredVoters.length }} {{ filteredVoters.length === 1 ? 'colaborador' : 'colaboradores' }}</span>
+        @if (totalPages > 1) {
+          <div class="history-page-controls">
+            <button class="pagination-btn" type="button" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)"><i class="fas fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+            <span>Página {{ currentPage }} de {{ totalPages }}</span>
+            <button class="pagination-btn" type="button" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">Próxima <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        }
+      </footer>
+    </section>
+  }
+</section>
