@@ -3,16 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize, timeout } from 'rxjs';
-import { SipatService, sipatErrorMessage } from '../../core/services/sipat.service';
-import { formatSipatDate, SipatAvailability, SipatCandidate, SipatElection, SipatEmployee } from '../../models/sipat.model';
+import { CipaService, cipaErrorMessage } from '../../core/services/cipa.service';
+import { formatCipaDate, CipaAvailability, CipaCandidate, CipaElection, CipaEmployee } from '../../models/cipa.model';
 
 @Component({
-  selector: 'app-sipat-voting',
+  selector: 'app-cipa-voting',
   imports: [FormsModule],
-  templateUrl: './sipat-voting.component.html',
-  styleUrl: './sipat-voting.component.css'
+  templateUrl: './cipa-voting.component.html',
+  styleUrl: './cipa-voting.component.css'
 })
-export class SipatVotingComponent implements OnInit {
+export class CipaVotingComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private flowVersion = 0;
   private focusChapa = false;
@@ -27,13 +27,13 @@ export class SipatVotingComponent implements OnInit {
   }
 
   chapa = '';
-  activeElection: SipatElection | null = null;
-  flowElection: SipatElection | null = null;
+  activeElection: CipaElection | null = null;
+  flowElection: CipaElection | null = null;
   availabilityLoaded = false;
   availabilityError = false;
-  readonly formatDate = formatSipatDate;
-  employee: SipatEmployee | null = null;
-  candidates: SipatCandidate[] = [];
+  readonly formatDate = formatCipaDate;
+  employee: CipaEmployee | null = null;
+  candidates: CipaCandidate[] = [];
   selectedId: number | null = null;
   state: 'identify' | 'vote' | 'success' | 'already-voted' = 'identify';
   identifying = false;
@@ -43,15 +43,15 @@ export class SipatVotingComponent implements OnInit {
   errorMessage = '';
   brokenPhotos = new Set<number>();
 
-  constructor(readonly service: SipatService) {}
+  constructor(readonly service: CipaService) {}
 
   ngOnInit(): void {
     this.service.availability$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(status => this.updateAvailability(status));
   }
 
-  get title(): string { return this.flowElection?.title ?? this.activeElection?.title ?? 'Votação SIPAT'; }
+  get title(): string { return this.flowElection?.title ?? this.activeElection?.title ?? 'Votação CIPA'; }
 
-  private updateAvailability(status: SipatAvailability | null): void {
+  private updateAvailability(status: CipaAvailability | null): void {
     const previousId = this.activeElection?.id;
     this.activeElection = status?.election ?? null;
     this.availabilityLoaded = true;
@@ -167,6 +167,6 @@ export class SipatVotingComponent implements OnInit {
       this.resetFlow();
       this.service.refreshAvailability();
     }
-    else this.errorMessage = sipatErrorMessage(error, fallback);
+    else this.errorMessage = cipaErrorMessage(error, fallback);
   }
 }

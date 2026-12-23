@@ -7,16 +7,16 @@ import { finalize } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
 import { AuthService } from '../../../core/services/auth.service';
-import { SipatService, sipatErrorMessage } from '../../../core/services/sipat.service';
-import { formatSipatDate, SipatAdminCandidate, SipatAdminElection, SipatElectionInput, sipatDateInput } from '../../../models/sipat.model';
+import { CipaService, cipaErrorMessage } from '../../../core/services/cipa.service';
+import { formatCipaDate, CipaAdminCandidate, CipaAdminElection, CipaElectionInput, cipaDateInput } from '../../../models/cipa.model';
 
 @Component({
-  selector: 'app-sipat-admin',
+  selector: 'app-cipa-admin',
   imports: [FormsModule, RouterLink],
-  templateUrl: './sipat-admin.component.html',
-  styleUrl: './sipat-admin.component.css'
+  templateUrl: './cipa-admin.component.html',
+  styleUrl: './cipa-admin.component.css'
 })
-export class SipatAdminComponent implements OnInit, OnDestroy {
+export class CipaAdminComponent implements OnInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private dialogTrigger: HTMLElement | null = null;
   private objectUrl: string | null = null;
@@ -29,19 +29,19 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
     else this.dialogTrigger?.focus();
   }
 
-  elections: SipatAdminElection[] = [];
-  selectedElection: SipatAdminElection | null = null;
+  elections: CipaAdminElection[] = [];
+  selectedElection: CipaAdminElection | null = null;
   electionsLoading = false;
   electionsError = false;
   showElectionForm = false;
   savingElection = false;
   deletingElectionId: number | null = null;
   editingElectionId: number | null = null;
-  electionInput: SipatElectionInput = { title: '', startsAt: '', endsAt: '' };
+  electionInput: CipaElectionInput = { title: '', startsAt: '', endsAt: '' };
   electionError = '';
-  readonly formatDate = formatSipatDate;
+  readonly formatDate = formatCipaDate;
 
-  candidates: SipatAdminCandidate[] = [];
+  candidates: CipaAdminCandidate[] = [];
   search = '';
   loading = false;
   loadError = false;
@@ -57,14 +57,14 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
   formError = '';
   brokenPhotos = new Set<number>();
 
-  constructor(readonly service: SipatService, private toastr: ToastrService, private auth: AuthService) {}
+  constructor(readonly service: CipaService, private toastr: ToastrService, private auth: AuthService) {}
 
   ngOnInit(): void {
     this.loadElections();
     this.service.availability$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(availability => {
       if (!availability) return;
       const now = Date.parse(availability.serverTime);
-      const updateStatus = (election: SipatAdminElection): SipatAdminElection => ({ ...election, status:
+      const updateStatus = (election: CipaAdminElection): CipaAdminElection => ({ ...election, status:
         now < Date.parse(election.startsAtUtc) ? 'scheduled' : now >= Date.parse(election.endsAtUtc) ? 'closed' : 'open' });
       this.elections = this.elections.map(updateStatus);
       if (this.selectedElection) this.selectedElection = updateStatus(this.selectedElection);
@@ -82,12 +82,12 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
     return this.auth.getUserInfo('role')?.toLowerCase() === 'superadmin';
   }
 
-  get filtered(): SipatAdminCandidate[] {
+  get filtered(): CipaAdminCandidate[] {
     const term = this.search.trim().toLocaleLowerCase('pt-BR');
     return this.candidates.filter(candidate => `${candidate.name} ${candidate.position}`.toLocaleLowerCase('pt-BR').includes(term));
   }
 
-  statusLabel(election: SipatAdminElection): string {
+  statusLabel(election: CipaAdminElection): string {
     return { scheduled: 'Agendada', open: 'Aberta', closed: 'Encerrada' }[election.status];
   }
 
@@ -104,7 +104,7 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
     });
   }
 
-  openElection(election: SipatAdminElection): void {
+  openElection(election: CipaAdminElection): void {
     if (this.loading || this.saving || this.deletingId !== null || this.deletingElectionId !== null || this.showForm || this.showElectionForm) return;
     this.selectedElection = election;
     this.search = '';
@@ -119,11 +119,11 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
     this.loadElections();
   }
 
-  editElection(election?: SipatAdminElection): void {
+  editElection(election?: CipaAdminElection): void {
     if (this.deletingElectionId !== null) return;
     this.dialogTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.editingElectionId = election?.id ?? null;
-    this.electionInput = election ? { title: election.title, startsAt: sipatDateInput(election.startsAtUtc), endsAt: sipatDateInput(election.endsAtUtc) }
+    this.electionInput = election ? { title: election.title, startsAt: cipaDateInput(election.startsAtUtc), endsAt: cipaDateInput(election.endsAtUtc) }
       : { title: '', startsAt: '', endsAt: '' };
     this.electionError = '';
     this.showElectionForm = true;
@@ -157,11 +157,11 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
         this.service.refreshAvailability();
         this.toastr.success('Votação salva com sucesso!');
       },
-      error: (error: HttpErrorResponse) => this.electionError = sipatErrorMessage(error, 'Não foi possível salvar a votação. Tente novamente.')
+      error: (error: HttpErrorResponse) => this.electionError = cipaErrorMessage(error, 'Não foi possível salvar a votação. Tente novamente.')
     });
   }
 
-  async removeElection(election: SipatAdminElection): Promise<void> {
+  async removeElection(election: CipaAdminElection): Promise<void> {
     if (!this.canDeleteElection || this.deletingElectionId !== null || this.showElectionForm || this.electionsLoading) return;
     const result = await Swal.fire({
       title: 'Excluir votação definitivamente?',
@@ -179,7 +179,7 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
         this.toastr.success('Votação e histórico excluídos com sucesso!');
       },
       error: (error: HttpErrorResponse) => {
-        this.toastr.error(sipatErrorMessage(error, 'Não foi possível excluir a votação. Tente novamente.'));
+        this.toastr.error(cipaErrorMessage(error, 'Não foi possível excluir a votação. Tente novamente.'));
         this.loadElections();
       }
     });
@@ -196,7 +196,7 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
     });
   }
 
-  edit(candidate?: SipatAdminCandidate): void {
+  edit(candidate?: CipaAdminCandidate): void {
     if (!this.selectedElection || this.saving || this.deletingId !== null || (!candidate && !this.canManageCandidates)) return;
     this.dialogTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.revokePreview();
@@ -265,13 +265,13 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
         this.toastr.success('Candidato salvo com sucesso!');
       },
       error: (error: HttpErrorResponse) => {
-        this.formError = sipatErrorMessage(error, 'Não foi possível salvar o candidato. Tente novamente.');
+        this.formError = cipaErrorMessage(error, 'Não foi possível salvar o candidato. Tente novamente.');
         if (error.error?.code === 'candidate_list_locked') this.loadElections();
       }
     });
   }
 
-  async remove(candidate: SipatAdminCandidate): Promise<void> {
+  async remove(candidate: CipaAdminCandidate): Promise<void> {
     if (!this.selectedElection || !this.canManageCandidates || this.deletingId !== null || candidate.voteCount > 0 || this.showForm) return;
     const electionId = this.selectedElection.id;
     const result = await Swal.fire({ title: 'Excluir candidato?', text: `${candidate.name} será removido da votação.`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Excluir', cancelButtonText: 'Cancelar' });
@@ -283,7 +283,7 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
     this.deletingId = candidate.id;
     this.service.delete(electionId, candidate.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.deletingId = null)).subscribe({
       next: () => { this.load(); this.loadElections(); this.toastr.success('Candidato excluído.'); },
-      error: (error: HttpErrorResponse) => { this.toastr.error(sipatErrorMessage(error, 'Não foi possível excluir o candidato.')); this.load(); this.loadElections(); }
+      error: (error: HttpErrorResponse) => { this.toastr.error(cipaErrorMessage(error, 'Não foi possível excluir o candidato.')); this.load(); this.loadElections(); }
     });
   }
 

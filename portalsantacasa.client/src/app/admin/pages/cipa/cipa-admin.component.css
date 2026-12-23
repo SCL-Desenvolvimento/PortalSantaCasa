@@ -1,5 +1,5 @@
 :host { display: block; }
-.sipat-admin { max-width: 100%; }
+.cipa-admin { max-width: 100%; }
 .header-content { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .header-content button { flex-shrink: 0; }
 .elections-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }

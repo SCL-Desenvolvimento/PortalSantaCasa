@@ -2,18 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { SipatService } from './sipat.service';
+import { CipaService } from './cipa.service';
 import { environment } from '../../../environments/environment';
-import { SipatAvailability, SipatElection } from '../../models/sipat.model';
+import { CipaAvailability, CipaElection } from '../../models/cipa.model';
 
-describe('SipatService', () => {
-  const base = `${environment.apiUrl}/sipat`;
-  let service: SipatService;
+describe('CipaService', () => {
+  const base = `${environment.apiUrl}/cipa`;
+  let service: CipaService;
   let http: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-    service = TestBed.inject(SipatService);
+    service = TestBed.inject(CipaService);
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -21,8 +21,8 @@ describe('SipatService', () => {
 
   it('shares the schedule and hides a closing election while refreshing at the exact boundary', () => {
     vi.useFakeTimers();
-    const election: SipatElection = { id: 1, title: 'SIPAT 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z' };
-    const seen: (SipatAvailability | null)[] = [];
+    const election: CipaElection = { id: 1, title: 'CIPA 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z' };
+    const seen: (CipaAvailability | null)[] = [];
     const first = service.availability$.subscribe(status => seen.push(status));
     const second = service.availability$.subscribe();
     http.expectOne(`${base}/status`).flush({ election: null, serverTime: '2026-12-22T12:59:59Z', nextChangeAt: election.startsAtUtc });
@@ -56,7 +56,7 @@ describe('SipatService', () => {
     service.getVoterHistory(7).subscribe();
     const request = http.expectOne(`${base}/admin/elections/7/voters`);
     expect(request.request.method).toBe('GET');
-    request.flush({ election: { id: 7, title: 'SIPAT 2026' }, voters: [], directoryUnavailable: false });
+    request.flush({ election: { id: 7, title: 'CIPA 2026' }, voters: [], directoryUnavailable: false });
   });
 
   it('deletes the selected election through the administrative API', () => {

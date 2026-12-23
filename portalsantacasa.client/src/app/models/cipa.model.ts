@@ -1,53 +1,53 @@
-export interface SipatCandidate {
+export interface CipaCandidate {
   id: number;
   name: string;
   position: string;
   photoUrl: string;
 }
 
-export interface SipatAdminCandidate extends SipatCandidate {
+export interface CipaAdminCandidate extends CipaCandidate {
   voteCount: number;
 }
 
-export interface SipatEmployee {
+export interface CipaEmployee {
   chapa: string;
   name: string;
 }
 
-export interface SipatElection {
+export interface CipaElection {
   id: number;
   title: string;
   startsAtUtc: string;
   endsAtUtc: string;
 }
 
-export interface SipatAdminElection extends SipatElection {
+export interface CipaAdminElection extends CipaElection {
   status: 'scheduled' | 'open' | 'closed';
   candidateCount: number;
   voteCount: number;
 }
 
-export interface SipatElectionInput {
+export interface CipaElectionInput {
   title: string;
   startsAt: string;
   endsAt: string;
 }
 
-export interface SipatAvailability {
-  election: SipatElection | null;
+export interface CipaAvailability {
+  election: CipaElection | null;
   serverTime: string;
   nextChangeAt: string | null;
 }
 
-export interface SipatVoterHistoryEntry {
+export interface CipaVoterHistoryEntry {
   chapa: string;
   name: string | null;
   sector: string | null;
 }
 
-export interface SipatVoterHistory {
-  election: SipatElection;
-  voters: SipatVoterHistoryEntry[];
+export interface CipaVoterHistory {
+  election: CipaElection;
+  voters: CipaVoterHistoryEntry[];
   directoryUnavailable: boolean;
 }
 
@@ -59,9 +59,9 @@ const brasiliaInput = new Intl.DateTimeFormat('sv-SE', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
 });
 
-export function formatSipatDate(value: string): string { return brasiliaDate.format(new Date(value)); }
+export function formatCipaDate(value: string): string { return brasiliaDate.format(new Date(value)); }
 
-export function sipatDateInput(value: string): string {
+export function cipaDateInput(value: string): string {
   const parts = Object.fromEntries(brasiliaInput.formatToParts(new Date(value)).map(part => [part.type, part.value]));
   return `${parts['year']}-${parts['month']}-${parts['day']}T${parts['hour']}:${parts['minute']}`;
 }

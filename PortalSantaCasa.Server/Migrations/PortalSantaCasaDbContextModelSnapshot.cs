@@ -833,7 +833,7 @@ namespace PortalSantaCasa.Server.Migrations
                     b.ToTable("publicaccesslogs", (string)null);
                 });
 
-            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatCandidate", b =>
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.CipaCandidate", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -863,12 +863,13 @@ namespace PortalSantaCasa.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ElectionId");
+                    b.HasIndex("ElectionId")
+                        .HasDatabaseName("IX_sipat_candidates_ElectionId");
 
-                    b.ToTable("sipat_candidates", (string)null);
+                    b.ToTable("cipa_candidates", (string)null);
                 });
 
-            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatElection", b =>
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.CipaElection", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -887,12 +888,13 @@ namespace PortalSantaCasa.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StartsAtUtc");
+                    b.HasIndex("StartsAtUtc")
+                        .HasDatabaseName("IX_sipat_elections_StartsAtUtc");
 
-                    b.ToTable("sipat_elections", (string)null);
+                    b.ToTable("cipa_elections", (string)null);
                 });
 
-            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatVoter", b =>
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.CipaVoter", b =>
                 {
                     b.Property<int>("ElectionId")
                         .HasColumnType("int");
@@ -903,7 +905,7 @@ namespace PortalSantaCasa.Server.Migrations
 
                     b.HasKey("ElectionId", "Chapa");
 
-                    b.ToTable("sipat_voters", (string)null);
+                    b.ToTable("cipa_voters", (string)null);
                 });
 
             modelBuilder.Entity("PortalSantaCasa.Server.Entities.User", b =>
@@ -1172,22 +1174,24 @@ namespace PortalSantaCasa.Server.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatCandidate", b =>
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.CipaCandidate", b =>
                 {
-                    b.HasOne("PortalSantaCasa.Server.Entities.SipatElection", null)
+                    b.HasOne("PortalSantaCasa.Server.Entities.CipaElection", null)
                         .WithMany()
                         .HasForeignKey("ElectionId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("FK_sipat_candidates_sipat_elections_ElectionId");
                 });
 
-            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatVoter", b =>
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.CipaVoter", b =>
                 {
-                    b.HasOne("PortalSantaCasa.Server.Entities.SipatElection", null)
+                    b.HasOne("PortalSantaCasa.Server.Entities.CipaElection", null)
                         .WithMany()
                         .HasForeignKey("ElectionId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("FK_sipat_voters_sipat_elections_ElectionId");
                 });
 
             modelBuilder.Entity("PortalSantaCasa.Server.Entities.UserCourse", b =>

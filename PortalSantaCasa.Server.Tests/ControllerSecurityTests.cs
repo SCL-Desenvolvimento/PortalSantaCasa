@@ -19,17 +19,17 @@ namespace PortalSantaCasa.Server.Tests;
 public class ControllerSecurityTests
 {
     [Fact]
-    public void SipatVoterHistoryRequiresAnAdministrator()
+    public void CipaVoterHistoryRequiresAnAdministrator()
     {
-        var action = typeof(SipatController).GetMethod(nameof(SipatController.GetVoterHistory))!;
+        var action = typeof(CipaController).GetMethod(nameof(CipaController.GetVoterHistory))!;
         Assert.Equal("admin,Admin", action.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
         Assert.False(action.IsDefined(typeof(AllowAnonymousAttribute)));
     }
 
     [Fact]
-    public void SipatElectionDeletionRequiresSuperadmin()
+    public void CipaElectionDeletionRequiresSuperadmin()
     {
-        var action = typeof(SipatController).GetMethod(nameof(SipatController.DeleteElection))!;
+        var action = typeof(CipaController).GetMethod(nameof(CipaController.DeleteElection))!;
         Assert.Equal("superadmin,SuperAdmin", action.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
         Assert.False(action.IsDefined(typeof(AllowAnonymousAttribute)));
     }
@@ -37,7 +37,7 @@ public class ControllerSecurityTests
     [Fact]
     public void EveryWriteEndpointRequiresAuthenticationExceptExplicitPublicCollectionRoutes()
     {
-        var allowedAnonymous = new HashSet<string> { "AuthController.Login", "PointsController.Register", "PublicAccessLogController.Create", "SipatController.Identify", "SipatController.Vote" };
+        var allowedAnonymous = new HashSet<string> { "AuthController.Login", "PointsController.Register", "PublicAccessLogController.Create", "CipaController.Identify", "CipaController.Vote" };
         var controllers = typeof(AuthController).Assembly.GetTypes().Where(type => typeof(ControllerBase).IsAssignableFrom(type) && !type.IsAbstract);
         foreach (var controller in controllers)
         foreach (var action in controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))

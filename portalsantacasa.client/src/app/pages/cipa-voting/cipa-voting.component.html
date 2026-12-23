@@ -1,8 +1,8 @@
-<section class="sipat-page" aria-labelledby="sipat-title">
+<section class="cipa-page" aria-labelledby="cipa-title">
   <article class="voting-panel" [class.ballot-panel]="state === 'vote'">
     <header class="voting-heading">
       <div class="ballot-icon"><i class="fa-solid fa-check-to-slot" aria-hidden="true"></i></div>
-      <h1 id="sipat-title">{{ title }}</h1>
+      <h1 id="cipa-title">{{ title }}</h1>
       @if (activeElection && (state === 'identify' || state === 'vote') && !submitting) {
         <p>Escolha seu candidato e participe da votação.</p>
         <p class="voting-period"><i class="fas fa-clock" aria-hidden="true"></i> Até {{ formatDate(activeElection.endsAtUtc) }} · Horário de Brasília</p>
@@ -34,11 +34,11 @@
       </div>
     } @else if (state === 'identify') {
       <form class="identify-form" (ngSubmit)="identify()">
-        <label for="sipat-chapa">Chapa (RE)</label>
-        <input #chapaInput id="sipat-chapa" name="chapa" type="text" inputmode="numeric" autocomplete="off" maxlength="50"
+        <label for="cipa-chapa">Chapa (RE)</label>
+        <input #chapaInput id="cipa-chapa" name="chapa" type="text" inputmode="numeric" autocomplete="off" maxlength="50"
           placeholder="Digite sua chapa" [(ngModel)]="chapa" (ngModelChange)="errorMessage = ''" [disabled]="identifying"
-          [attr.aria-invalid]="errorMessage ? true : null" [attr.aria-describedby]="errorMessage ? 'sipat-error' : null" required>
-        @if (errorMessage) { <p class="error-message" id="sipat-error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ errorMessage }}</p> }
+          [attr.aria-invalid]="errorMessage ? true : null" [attr.aria-describedby]="errorMessage ? 'cipa-error' : null" required>
+        @if (errorMessage) { <p class="error-message" id="cipa-error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ errorMessage }}</p> }
         <button type="submit" class="voting-button" [disabled]="identifying || !chapa.trim()">
           @if (identifying) { <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Consultando RH... }
           @else { Continuar <i class="fas fa-arrow-right" aria-hidden="true"></i> }

@@ -148,10 +148,10 @@ export const SIDEBAR_CONFIG: SidebarSection[] = [
             roles: ['admin']
           },
           {
-            id: 'sipat',
-            label: 'Votações SIPAT',
+            id: 'cipa',
+            label: 'Votações CIPA',
             icon: 'fas fa-check-to-slot',
-            routerLink: '/admin/sipat',
+            routerLink: '/admin/cipa',
             type: 'admin',
             roles: ['admin']
           },

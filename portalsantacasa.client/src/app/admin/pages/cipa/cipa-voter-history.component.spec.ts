@@ -4,28 +4,28 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { strFromU8, unzipSync } from 'fflate';
-import { SipatService } from '../../../core/services/sipat.service';
-import { SipatVoterHistory } from '../../../models/sipat.model';
-import { SipatVoterHistoryComponent } from './sipat-voter-history.component';
+import { CipaService } from '../../../core/services/cipa.service';
+import { CipaVoterHistory } from '../../../models/cipa.model';
+import { CipaVoterHistoryComponent } from './cipa-voter-history.component';
 
-describe('SipatVoterHistoryComponent', () => {
-  const election = { id: 7, title: 'SIPAT 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z' };
+describe('CipaVoterHistoryComponent', () => {
+  const election = { id: 7, title: 'CIPA 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z' };
   const getVoterHistory = vi.fn();
-  let fixture: ComponentFixture<SipatVoterHistoryComponent>;
+  let fixture: ComponentFixture<CipaVoterHistoryComponent>;
 
   beforeEach(() => {
     getVoterHistory.mockReset();
-    TestBed.configureTestingModule({ imports: [SipatVoterHistoryComponent, RouterTestingModule], providers: [
+    TestBed.configureTestingModule({ imports: [CipaVoterHistoryComponent, RouterTestingModule], providers: [
       { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ electionId: '7' })) } },
-      { provide: SipatService, useValue: { getVoterHistory } }
+      { provide: CipaService, useValue: { getVoterHistory } }
     ] });
   });
 
   afterEach(() => vi.restoreAllMocks());
 
-  function render(history: SipatVoterHistory): SipatVoterHistoryComponent {
+  function render(history: CipaVoterHistory): CipaVoterHistoryComponent {
     getVoterHistory.mockReturnValue(of(history));
-    fixture = TestBed.createComponent(SipatVoterHistoryComponent);
+    fixture = TestBed.createComponent(CipaVoterHistoryComponent);
     fixture.detectChanges();
     return fixture.componentInstance;
   }
@@ -72,7 +72,7 @@ describe('SipatVoterHistoryComponent', () => {
 
     expect(component.exporting).toBe(false);
     expect(component.exportError).toBe('');
-    expect(fileName).toBe('historico-sipat-2026.xlsx');
+    expect(fileName).toBe('historico-cipa-2026.xlsx');
     const blob = createUrl.mock.calls[0][0] as Blob;
     expect(blob.type).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));

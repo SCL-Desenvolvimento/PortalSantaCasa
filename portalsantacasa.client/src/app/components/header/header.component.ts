@@ -5,7 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { UserService } from '../../core/services/user.service';
 import { FeedbackService } from '../../core/services/feedbacks.service';
 import { SearchResult, SearchService } from '../../core/services/search.service';
-import { SipatService } from '../../core/services/sipat.service';
+import { CipaService } from '../../core/services/cipa.service';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
 
@@ -55,8 +55,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   hasSearched = false;
   private readonly searchSubject = new Subject<string>();
   private searchSubscription?: Subscription;
-  private sipatSubscription?: Subscription;
-  sipatVotingOpen = false;
+  private cipaSubscription?: Subscription;
+  cipaVotingOpen = false;
 
   // Notificações
   notificationCount = 2;
@@ -84,7 +84,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private feedbackService: FeedbackService,
     private searchService: SearchService,
-    private sipatService: SipatService,
+    private cipaService: CipaService,
     private router: Router,
     private toastr: ToastrService
   ) { }
@@ -92,7 +92,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isLoggedIn = this.authService.isLoggedIn();
     this.updateNotificationCount();
-    this.sipatSubscription = this.sipatService.availability$.subscribe(status => this.sipatVotingOpen = !!status?.election);
+    this.cipaSubscription = this.cipaService.availability$.subscribe(status => this.cipaVotingOpen = !!status?.election);
     this.searchSubscription = this.searchSubject.pipe(
       debounceTime(250),
       distinctUntilChanged(),
@@ -112,7 +112,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.closeMobileMenu();
     this.searchSubscription?.unsubscribe();
-    this.sipatSubscription?.unsubscribe();
+    this.cipaSubscription?.unsubscribe();
     this.searchSubject.complete();
   }
 
