@@ -21,7 +21,7 @@ public class ControllerSecurityTests
     [Fact]
     public void EveryWriteEndpointRequiresAuthenticationExceptExplicitPublicCollectionRoutes()
     {
-        var allowedAnonymous = new HashSet<string> { "AuthController.Login", "PointsController.Register", "PublicAccessLogController.Create" };
+        var allowedAnonymous = new HashSet<string> { "AuthController.Login", "PointsController.Register", "PublicAccessLogController.Create", "SipatController.Identify", "SipatController.Vote" };
         var controllers = typeof(AuthController).Assembly.GetTypes().Where(type => typeof(ControllerBase).IsAssignableFrom(type) && !type.IsAbstract);
         foreach (var controller in controllers)
         foreach (var action in controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))

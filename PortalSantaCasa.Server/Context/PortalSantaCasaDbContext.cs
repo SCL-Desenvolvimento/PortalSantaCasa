@@ -33,6 +33,9 @@ namespace PortalSantaCasa.Server.Context
         public DbSet<Player> Players { get; set; }
         public DbSet<PointRule> PointRules { get; set; }
         public DbSet<PointEvent> PointEvents { get; set; }
+        public DbSet<SipatElection> SipatElections { get; set; }
+        public DbSet<SipatCandidate> SipatCandidates { get; set; }
+        public DbSet<SipatVoter> SipatVoters { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -65,6 +68,14 @@ namespace PortalSantaCasa.Server.Context
             modelBuilder.Entity<PointRule>().ToTable("point_rule");
             modelBuilder.Entity<PublicAccessLog>().ToTable("publicaccesslogs");
             modelBuilder.Entity<PublicAccessLog>().Property(log => log.EmploymentType).HasMaxLength(3).HasDefaultValue("CLT");
+            modelBuilder.Entity<SipatElection>().ToTable("sipat_elections");
+            modelBuilder.Entity<SipatElection>().HasIndex(e => e.StartsAtUtc);
+            modelBuilder.Entity<SipatCandidate>().ToTable("sipat_candidates");
+            modelBuilder.Entity<SipatCandidate>().Property(candidate => candidate.PhotoUrl).IsConcurrencyToken();
+            modelBuilder.Entity<SipatCandidate>().HasOne<SipatElection>().WithMany().HasForeignKey(c => c.ElectionId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<SipatVoter>().ToTable("sipat_voters");
+            modelBuilder.Entity<SipatVoter>().HasKey(v => new { v.ElectionId, v.Chapa });
+            modelBuilder.Entity<SipatVoter>().HasOne<SipatElection>().WithMany().HasForeignKey(v => v.ElectionId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<User>().ToTable("users");
             modelBuilder.Entity<UserCourse>().ToTable("usercourses");
             modelBuilder.Entity<UserNotification>().ToTable("usernotifications");

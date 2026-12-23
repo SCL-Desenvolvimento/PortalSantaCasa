@@ -2,17 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ComponentTestModule } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
+import { SipatService } from '../../core/services/sipat.service';
+import { SipatAvailability } from '../../models/sipat.model';
 
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
     let component: HeaderComponent;
     let fixture: ComponentFixture<HeaderComponent>;
+    let availability: BehaviorSubject<SipatAvailability | null>;
 
     beforeEach(async () => {
+        availability = new BehaviorSubject<SipatAvailability | null>(null);
         await TestBed.configureTestingModule({
             imports: [ComponentTestModule],
-            declarations: [HeaderComponent]
+            declarations: [HeaderComponent],
+            providers: [{ provide: SipatService, useValue: { availability$: availability.asObservable() } }]
         })
             .compileComponents();
 
@@ -25,13 +31,24 @@ describe('HeaderComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('shows the SIPAT navigation only while an election is open', () => {
+        const navItem = () => fixture.nativeElement.querySelector('a[href="/sipat"]');
+        expect(navItem()).toBeNull();
+        availability.next({ election: { id: 1, title: 'SIPAT 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z' }, serverTime: '2026-12-22T13:30:00Z', nextChangeAt: '2026-12-22T14:00:00Z' });
+        fixture.detectChanges();
+        expect(navItem()).not.toBeNull();
+        availability.next({ election: null, serverTime: '2026-12-22T14:00:00Z', nextChangeAt: null });
+        fixture.detectChanges();
+        expect(navItem()).toBeNull();
+    });
+
     afterEach(() => {
         component.closeMobileMenu();
         vi.unstubAllGlobals();
     });
 
-    it('keeps the drawer open when resizing within the tablet layout', () => {
-        vi.stubGlobal('innerWidth', 1024);
+    it.each([1024, 1300])('keeps the drawer open at %i px within the compact layout', (width) => {
+        vi.stubGlobal('innerWidth', width);
         component.toggleMobileMenu();
         component.onResize(new Event('resize'));
         expect(component.mobileMenuOpen).toBe(true);

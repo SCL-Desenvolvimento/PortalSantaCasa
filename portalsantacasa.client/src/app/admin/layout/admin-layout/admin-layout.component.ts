@@ -173,6 +173,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       'events': 'Gerenciar Eventos',
       'birthdays': 'Gerenciar Aniversários',
       'banners': 'Gerenciar Banners',
+      'sipat': 'Gerenciar Votações SIPAT',
       'menu': 'Gerenciar Cardápio',
       'feedbacks': 'Gerenciar Feedbacks',
       'documents': 'Gerenciar Documentos',

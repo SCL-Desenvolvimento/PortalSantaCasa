@@ -1,0 +1,96 @@
+<section class="sipat-page" aria-labelledby="sipat-title">
+  <article class="voting-panel" [class.ballot-panel]="state === 'vote'">
+    <header class="voting-heading">
+      <div class="ballot-icon"><i class="fa-solid fa-check-to-slot" aria-hidden="true"></i></div>
+      <h1 id="sipat-title">{{ title }}</h1>
+      @if (activeElection && (state === 'identify' || state === 'vote') && !submitting) {
+        <p>Escolha seu candidato e participe da votação.</p>
+        <p class="voting-period"><i class="fas fa-clock" aria-hidden="true"></i> Até {{ formatDate(activeElection.endsAtUtc) }} · Horário de Brasília</p>
+      }
+    </header>
+
+    @if (activeElection && (state === 'identify' || state === 'vote')) {
+      <ol class="voting-steps" [class.second-step]="state === 'vote'" aria-label="Etapas da votação">
+        <li [class.current]="state === 'identify'" [attr.aria-current]="state === 'identify' ? 'step' : null">
+          <span class="step-number">@if (state === 'vote') { <i class="fas fa-check" aria-hidden="true"></i> } @else { 1 }</span>
+          <span>Identificação</span>
+        </li>
+        <li [class.current]="state === 'vote'" [attr.aria-current]="state === 'vote' ? 'step' : null">
+          <span class="step-number">2</span><span>Votação</span>
+        </li>
+      </ol>
+    }
+
+    @if (!availabilityLoaded) {
+      <div class="voting-state" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Consultando votação disponível...</p></div>
+    } @else if (submitting && (!activeElection || activeElection.id !== flowElection?.id)) {
+      <div class="voting-state" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Confirmando o registro do seu voto...</p></div>
+    } @else if (!activeElection && state !== 'success') {
+      <div class="result-state already-voted">
+        <div class="result-icon"><i class="fas" [class.fa-clock]="!availabilityError" [class.fa-circle-exclamation]="availabilityError" aria-hidden="true"></i></div>
+        <h2 #stateHeading tabindex="-1">{{ availabilityError ? 'Não foi possível consultar a votação' : 'Nenhuma votação aberta' }}</h2>
+        <p>{{ availabilityError ? 'Tente novamente em instantes.' : 'A votação ficará disponível durante o período definido pela organização.' }}</p>
+        <button type="button" class="voting-button" (click)="service.refreshAvailability()">Atualizar</button>
+      </div>
+    } @else if (state === 'identify') {
+      <form class="identify-form" (ngSubmit)="identify()">
+        <label for="sipat-chapa">Chapa (RE)</label>
+        <input #chapaInput id="sipat-chapa" name="chapa" type="text" inputmode="numeric" autocomplete="off" maxlength="50"
+          placeholder="Digite sua chapa" [(ngModel)]="chapa" (ngModelChange)="errorMessage = ''" [disabled]="identifying"
+          [attr.aria-invalid]="errorMessage ? true : null" [attr.aria-describedby]="errorMessage ? 'sipat-error' : null" required>
+        @if (errorMessage) { <p class="error-message" id="sipat-error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ errorMessage }}</p> }
+        <button type="submit" class="voting-button" [disabled]="identifying || !chapa.trim()">
+          @if (identifying) { <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Consultando RH... }
+          @else { Continuar <i class="fas fa-arrow-right" aria-hidden="true"></i> }
+        </button>
+      </form>
+      <p class="privacy"><i class="fas fa-lock" aria-hidden="true"></i> Seu voto é sigiloso.</p>
+    } @else if (state === 'vote' && employee) {
+      <div class="verified-employee">
+        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <span>Colaborador identificado<br><strong>{{ employee.name }} · RE {{ employee.chapa }}</strong></span>
+        <button type="button" class="change-chapa" (click)="reset()" [disabled]="submitting || loadingCandidates">Trocar chapa</button>
+      </div>
+      <h2 #stateHeading tabindex="-1" class="ballot-title">Escolha seu candidato</h2>
+
+      @if (loadingCandidates) {
+        <div class="voting-state" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Carregando candidatos...</p></div>
+      } @else if (candidatesError) {
+        <div class="voting-state" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><p>Não foi possível carregar os candidatos.</p><button type="button" class="voting-button" (click)="loadCandidates()">Tentar novamente</button></div>
+      } @else if (!candidates.length) {
+        <div class="voting-state"><i class="fas fa-users" aria-hidden="true"></i><h3>Votação ainda indisponível</h3><p>Nenhum candidato está cadastrado. Volte mais tarde.</p></div>
+      } @else {
+        <form (ngSubmit)="vote()">
+          <fieldset class="candidate-grid" [disabled]="submitting">
+            <legend class="visually-hidden">Candidatos da votação</legend>
+            @for (candidate of candidates; track candidate.id) {
+              <label class="candidate-card" [class.selected]="selectedId === candidate.id">
+                <span class="candidate-photo">
+                  @if (!brokenPhotos.has(candidate.id)) {
+                    <img [src]="service.photoUrl(candidate.photoUrl)" alt="" (error)="brokenPhotos.add(candidate.id)">
+                  } @else { <i class="fas fa-user" aria-hidden="true"></i> }
+                </span>
+                <span class="candidate-info"><strong>{{ candidate.name }}</strong><span>{{ candidate.position }}</span></span>
+                <span class="candidate-choice"><input type="radio" name="candidate" [value]="candidate.id" [(ngModel)]="selectedId" (ngModelChange)="errorMessage = ''" [attr.aria-label]="'Votar em ' + candidate.name"><span>{{ selectedId === candidate.id ? 'Selecionado' : 'Selecionar' }}</span></span>
+              </label>
+            }
+          </fieldset>
+          @if (errorMessage) { <p class="error-message" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ errorMessage }}</p> }
+          <button type="submit" class="voting-button" [disabled]="selectedId === null || submitting">
+            @if (submitting) { <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Registrando voto... }
+            @else { <i class="fas fa-check" aria-hidden="true"></i> Confirmar voto }
+          </button>
+        </form>
+      }
+      <p class="privacy"><i class="fas fa-lock" aria-hidden="true"></i> Seu voto é sigiloso e não pode ser alterado após a confirmação.</p>
+    } @else {
+      <div class="result-state" [class.already-voted]="state === 'already-voted'">
+        <div class="result-icon"><i class="fas" [class.fa-check]="state === 'success'" [class.fa-circle-info]="state === 'already-voted'" aria-hidden="true"></i></div>
+        <h2 #stateHeading tabindex="-1">{{ state === 'success' ? 'Voto registrado com sucesso!' : 'Você já votou' }}</h2>
+        <p>{{ state === 'success' ? 'Obrigado por participar. Sua participação foi registrada.' : 'Este colaborador já votou nesta votação. Cada chapa pode votar uma única vez por edição.' }}</p>
+        <button type="button" class="voting-button" (click)="reset()">{{ state === 'success' ? 'Concluir' : 'Voltar ao início' }}</button>
+      </div>
+      <p class="privacy"><i class="fas fa-lock" aria-hidden="true"></i> O sigilo do seu voto está preservado.</p>
+    }
+  </article>
+</section>
