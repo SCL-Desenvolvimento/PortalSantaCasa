@@ -5,6 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { UserService } from '../../core/services/user.service';
 import { FeedbackService } from '../../core/services/feedbacks.service';
 import { SearchResult, SearchService } from '../../core/services/search.service';
+import { SipatService } from '../../core/services/sipat.service';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
 
@@ -54,6 +55,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   hasSearched = false;
   private readonly searchSubject = new Subject<string>();
   private searchSubscription?: Subscription;
+  private sipatSubscription?: Subscription;
+  sipatVotingOpen = false;
 
   // Notificações
   notificationCount = 2;
@@ -81,6 +84,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private feedbackService: FeedbackService,
     private searchService: SearchService,
+    private sipatService: SipatService,
     private router: Router,
     private toastr: ToastrService
   ) { }
@@ -88,6 +92,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isLoggedIn = this.authService.isLoggedIn();
     this.updateNotificationCount();
+    this.sipatSubscription = this.sipatService.availability$.subscribe(status => this.sipatVotingOpen = !!status?.election);
     this.searchSubscription = this.searchSubject.pipe(
       debounceTime(250),
       distinctUntilChanged(),
@@ -107,6 +112,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.closeMobileMenu();
     this.searchSubscription?.unsubscribe();
+    this.sipatSubscription?.unsubscribe();
     this.searchSubject.complete();
   }
 
@@ -143,7 +149,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   @HostListener('window:resize', ['$event'])
   onResize(event: any): void {
-    if (window.innerWidth > 1280 && this.mobileMenuOpen) {
+    if (window.innerWidth > 1360 && this.mobileMenuOpen) {
       this.closeMobileMenu();
     }
   }

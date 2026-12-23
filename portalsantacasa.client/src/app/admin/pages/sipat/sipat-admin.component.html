@@ -1,0 +1,156 @@
+<section class="sipat-admin">
+  <header class="page-header">
+    <div class="header-content">
+      <div>
+        <h1 class="page-title"><i class="fas fa-check-to-slot" aria-hidden="true"></i> Gerenciar Votações SIPAT</h1>
+        <p class="page-subtitle">Organize as edições, defina o período de votação e acompanhe os resultados.</p>
+      </div>
+      @if (selectedElection) {
+        <button class="btn-primary-modern" type="button" (click)="edit()" [disabled]="!canManageCandidates || showForm || showElectionForm || loading || deletingId !== null" [title]="!canManageCandidates ? 'Cadastro disponível somente antes do início da votação' : 'Novo candidato'"><i class="fas fa-plus" aria-hidden="true"></i> Novo candidato</button>
+      } @else {
+        <button class="btn-primary-modern" type="button" (click)="editElection()" [disabled]="showElectionForm || electionsLoading"><i class="fas fa-plus" aria-hidden="true"></i> Nova votação</button>
+      }
+    </div>
+  </header>
+
+  @if (selectedElection; as election) {
+    <section class="election-detail" aria-label="Votação selecionada">
+      <button class="back-button" type="button" (click)="backToElections()" [disabled]="loading || showForm || showElectionForm || deletingId !== null"><i class="fas fa-arrow-left" aria-hidden="true"></i> Todas as votações</button>
+      <div class="election-detail-heading">
+        <div><h2>{{ election.title }}</h2><span class="election-status" [class.open]="election.status === 'open'" [class.scheduled]="election.status === 'scheduled'">{{ statusLabel(election) }}</span></div>
+        <button class="btn btn-secondary" type="button" (click)="editElection(election)" [disabled]="loading || showForm || showElectionForm || deletingId !== null"><i class="fas fa-edit" aria-hidden="true"></i> Editar votação</button>
+      </div>
+      <div class="election-dates"><span><i class="fas fa-calendar-day" aria-hidden="true"></i> <strong>Início</strong> {{ formatDate(election.startsAtUtc) }}</span><span><i class="fas fa-calendar-check" aria-hidden="true"></i> <strong>Término</strong> {{ formatDate(election.endsAtUtc) }}</span><small>Horário de Brasília</small></div>
+      @if (!canManageCandidates) {
+        <p class="schedule-hint"><i class="fas fa-lock" aria-hidden="true"></i> A inclusão e exclusão de candidatos estão bloqueadas após o início da votação.</p>
+      }
+    </section>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon bg-primary"><i class="fas fa-users" aria-hidden="true"></i></div><div class="stat-content"><h3 class="stat-value">{{ loading || loadError ? '—' : candidates.length }}</h3><p class="stat-label">Candidatos cadastrados</p></div></div>
+    <div class="stat-card"><div class="stat-icon bg-success"><i class="fas fa-check-to-slot" aria-hidden="true"></i></div><div class="stat-content"><h3 class="stat-value">{{ loading || loadError ? '—' : totalVotes }}</h3><p class="stat-label">Votos registrados</p></div></div>
+  </div>
+
+  <div class="filters-section">
+    <div class="search-box">
+      <label for="candidate-search" class="visually-hidden">Buscar candidato</label>
+      <i class="fas fa-search" aria-hidden="true"></i><input id="candidate-search" type="search" [(ngModel)]="search" placeholder="Buscar por nome ou cargo...">
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" (click)="load(); loadElections()" [disabled]="loading || showForm || showElectionForm || deletingId !== null"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button>
+      @if (election.status === 'open') {
+        <a class="btn btn-primary-modern" routerLink="/sipat"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Acessar votação</a>
+      }
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="empty" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Carregando candidatos...</p></div>
+  } @else if (loadError) {
+    <div class="empty" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><h2>Não foi possível carregar os candidatos.</h2><button class="btn btn-secondary" type="button" (click)="load()">Tentar novamente</button></div>
+  } @else if (!filtered.length) {
+    <div class="empty"><i class="fas fa-users" aria-hidden="true"></i><h2>Nenhum candidato encontrado</h2><p>{{ search ? 'Tente ajustar a busca.' : canManageCandidates ? 'Clique em Novo candidato para cadastrar a primeira pessoa.' : 'Nenhum candidato foi cadastrado antes do início da votação.' }}</p></div>
+  } @else {
+    <div class="candidate-admin-grid">
+      @for (candidate of filtered; track candidate.id) {
+        <article class="candidate-admin-card">
+          <div class="candidate-admin-info">
+            <div class="candidate-admin-photo">
+              @if (!brokenPhotos.has(candidate.id)) {
+                <img [src]="service.photoUrl(candidate.photoUrl)" alt="" (error)="brokenPhotos.add(candidate.id)">
+              } @else { <i class="fas fa-user" aria-hidden="true"></i> }
+            </div>
+            <div><h2>{{ candidate.name }}</h2><p>{{ candidate.position }}</p></div>
+          </div>
+          <div class="candidate-result"><span><i class="fas fa-check-to-slot" aria-hidden="true"></i> Votos recebidos</span><strong>{{ candidate.voteCount }}</strong></div>
+          <div class="candidate-actions">
+            <button class="action-btn edit" type="button" title="Editar" [attr.aria-label]="'Editar ' + candidate.name" (click)="edit(candidate)" [disabled]="showForm || deletingId !== null"><i class="fas fa-edit" aria-hidden="true"></i></button>
+            <button class="action-btn delete" type="button" [title]="!canManageCandidates ? 'Exclusão disponível somente antes do início da votação' : candidate.voteCount > 0 ? 'Candidatos com votos não podem ser excluídos' : 'Excluir'" [attr.aria-label]="'Excluir ' + candidate.name" (click)="remove(candidate)" [disabled]="!canManageCandidates || showForm || deletingId !== null || candidate.voteCount > 0"><i class="fas" [class.fa-trash]="deletingId !== candidate.id" [class.fa-spinner]="deletingId === candidate.id" [class.fa-spin]="deletingId === candidate.id" aria-hidden="true"></i></button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+  } @else {
+    <div class="elections-toolbar"><div><h2>Votações cadastradas</h2><small>Horário de Brasília</small></div><button class="btn btn-secondary" type="button" (click)="loadElections()" [disabled]="electionsLoading || showElectionForm"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button></div>
+    @if (electionsLoading) {
+      <div class="empty" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Carregando votações...</p></div>
+    } @else if (electionsError) {
+      <div class="empty" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><h2>Não foi possível carregar as votações.</h2><button class="btn btn-secondary" type="button" (click)="loadElections()">Tentar novamente</button></div>
+    } @else if (!elections.length) {
+      <div class="empty"><i class="fas fa-check-to-slot" aria-hidden="true"></i><h2>Nenhuma votação cadastrada</h2><p>Crie uma votação para definir o período e cadastrar os candidatos.</p><button class="btn-primary-modern" type="button" (click)="editElection()"><i class="fas fa-plus" aria-hidden="true"></i> Nova votação</button></div>
+    } @else {
+      <div class="election-grid">
+        @for (election of elections; track election.id) {
+          <article class="election-card" [class.active-election]="election.status === 'open'">
+            <div class="election-card-heading"><span class="election-icon"><i class="fas fa-check-to-slot" aria-hidden="true"></i></span><span class="election-status" [class.open]="election.status === 'open'" [class.scheduled]="election.status === 'scheduled'">{{ statusLabel(election) }}</span></div>
+            <h3>{{ election.title }}</h3>
+            <div class="election-card-dates"><span><i class="fas fa-calendar-day" aria-hidden="true"></i><span>Início<strong>{{ formatDate(election.startsAtUtc) }}</strong></span></span><span><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Término<strong>{{ formatDate(election.endsAtUtc) }}</strong></span></span></div>
+            <div class="election-metrics"><span><i class="fas fa-users" aria-hidden="true"></i> <strong>{{ election.candidateCount }}</strong> {{ election.candidateCount === 1 ? 'candidato' : 'candidatos' }}</span><span><i class="fas fa-check" aria-hidden="true"></i> <strong>{{ election.voteCount }}</strong> {{ election.voteCount === 1 ? 'voto' : 'votos' }}</span></div>
+            <div class="election-card-actions"><button class="btn-primary-modern" type="button" (click)="openElection(election)" [disabled]="showElectionForm">Gerenciar candidatos <i class="fas fa-arrow-right" aria-hidden="true"></i></button><button class="action-btn edit" type="button" (click)="editElection(election)" title="Editar votação" [attr.aria-label]="'Editar ' + election.title" [disabled]="showElectionForm"><i class="fas fa-edit" aria-hidden="true"></i></button></div>
+          </article>
+        }
+      </div>
+    }
+  }
+
+  @if (showElectionForm) {
+    <div class="modal-overlay" (click)="cancelElection()">
+      <section #electionDialog class="modal-container" role="dialog" aria-modal="true" aria-labelledby="election-editor-title" tabindex="-1" (click)="$event.stopPropagation()" (keydown)="onDialogKeydown($event)">
+        <div class="modal-header"><h2 class="modal-title" id="election-editor-title"><i class="fas fa-calendar-alt" aria-hidden="true"></i> {{ editingElectionId === null ? 'Nova votação' : 'Editar votação' }}</h2><button class="modal-close" type="button" aria-label="Fechar cadastro da votação" (click)="cancelElection()" [disabled]="savingElection"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+        <div class="modal-body">
+          <form #electionForm="ngForm" (ngSubmit)="saveElection(electionForm)">
+            <fieldset class="candidate-fields" [disabled]="savingElection">
+              <div><label class="form-label" for="election-title">Nome da votação *</label><input class="form-control" id="election-title" name="title" [(ngModel)]="electionInput.title" required maxlength="160" placeholder="Ex.: SIPAT 2026"></div>
+              <div class="election-date-fields">
+                <div><label class="form-label" for="election-start">Data e hora de início *</label><input class="form-control" id="election-start" type="datetime-local" name="startsAt" [(ngModel)]="electionInput.startsAt" required step="60"></div>
+                <div><label class="form-label" for="election-end">Data e hora de término *</label><input class="form-control" id="election-end" type="datetime-local" name="endsAt" [(ngModel)]="electionInput.endsAt" [min]="electionInput.startsAt" required step="60"></div>
+              </div>
+              <p class="schedule-hint"><i class="fas fa-clock" aria-hidden="true"></i> Horário de Brasília. O menu público será exibido automaticamente durante esse período. Apenas uma votação pode estar aberta por vez.</p>
+              @if (electionError) { <p class="form-error" role="alert">{{ electionError }}</p> }
+            </fieldset>
+            <div class="modal-actions"><button class="btn btn-secondary" type="button" (click)="cancelElection()" [disabled]="savingElection">Cancelar</button><button class="btn-primary-modern" type="submit" [disabled]="savingElection || electionForm.invalid">{{ savingElection ? 'Salvando...' : 'Salvar votação' }}</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (showForm) {
+    <div class="modal-overlay" (click)="cancel()">
+      <section #candidateDialog class="modal-container" role="dialog" aria-modal="true" aria-labelledby="candidate-editor-title" tabindex="-1" (click)="$event.stopPropagation()" (keydown)="onDialogKeydown($event)">
+        <div class="modal-header"><h2 class="modal-title" id="candidate-editor-title"><i class="fas fa-user" aria-hidden="true"></i> {{ editingId === null ? 'Novo candidato' : 'Editar candidato' }}</h2><button class="modal-close" type="button" aria-label="Fechar cadastro" (click)="cancel()" [disabled]="saving"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+        <div class="modal-body">
+          <form #candidateForm="ngForm" (ngSubmit)="save(candidateForm)">
+            <fieldset [disabled]="saving" class="candidate-fields">
+              <div>
+                <label class="form-label" for="candidate-name">Nome completo *</label>
+                <input class="form-control" id="candidate-name" name="name" [(ngModel)]="name" required maxlength="160" placeholder="Digite o nome do candidato">
+              </div>
+              <div>
+                <label class="form-label" for="candidate-position">Cargo *</label>
+                <input class="form-control" id="candidate-position" name="position" [(ngModel)]="position" required maxlength="120" placeholder="Digite o cargo do candidato">
+              </div>
+              <div class="photo-field">
+                <label class="form-label" for="candidate-photo">Foto do candidato *</label>
+                <div class="photo-editor">
+                  <div class="photo-preview">
+                    @if (previewUrl && !previewFailed) { <img [src]="previewUrl" alt="Prévia da foto do candidato" (error)="previewFailed = true"> }
+                    @else { <i class="fas fa-camera" aria-hidden="true"></i> }
+                  </div>
+                  <div class="photo-input">
+                    <input class="form-control" type="file" id="candidate-photo" accept="image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp" (change)="selectPhoto($event)">
+                    <small>JPG, PNG, GIF ou WEBP. Até 10 MB.</small>
+                    @if (previewFailed) { <small role="status">Não foi possível exibir a prévia da foto.</small> }
+                  </div>
+                </div>
+              </div>
+              @if (formError) { <p class="form-error" role="alert">{{ formError }}</p> }
+              @if (editingId === null && !canManageCandidates) { <p class="schedule-hint" role="status"><i class="fas fa-lock" aria-hidden="true"></i> A votação já começou. O cadastro de candidatos está bloqueado.</p> }
+            </fieldset>
+            <div class="modal-actions"><button class="btn btn-secondary" type="button" (click)="cancel()" [disabled]="saving">Cancelar</button><button class="btn btn-primary-modern" type="submit" [disabled]="saving || candidateForm.invalid || (editingId === null && (!photo || !canManageCandidates))">{{ saving ? 'Salvando...' : 'Salvar candidato' }}</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  }
+</section>

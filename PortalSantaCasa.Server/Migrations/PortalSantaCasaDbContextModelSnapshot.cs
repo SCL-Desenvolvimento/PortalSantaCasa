@@ -16,7 +16,7 @@ namespace PortalSantaCasa.Server.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             modelBuilder.Entity("PortalSantaCasa.Server.Entities.Banner", b =>
@@ -833,6 +833,79 @@ namespace PortalSantaCasa.Server.Migrations
                     b.ToTable("publicaccesslogs", (string)null);
                 });
 
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatCandidate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("ElectionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)");
+
+                    b.Property<string>("PhotoUrl")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("VoteCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ElectionId");
+
+                    b.ToTable("sipat_candidates", (string)null);
+                });
+
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatElection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartsAtUtc");
+
+                    b.ToTable("sipat_elections", (string)null);
+                });
+
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatVoter", b =>
+                {
+                    b.Property<int>("ElectionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Chapa")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("ElectionId", "Chapa");
+
+                    b.ToTable("sipat_voters", (string)null);
+                });
+
             modelBuilder.Entity("PortalSantaCasa.Server.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -1096,6 +1169,24 @@ namespace PortalSantaCasa.Server.Migrations
                         .WithMany()
                         .HasForeignKey("RE")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatCandidate", b =>
+                {
+                    b.HasOne("PortalSantaCasa.Server.Entities.SipatElection", null)
+                        .WithMany()
+                        .HasForeignKey("ElectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PortalSantaCasa.Server.Entities.SipatVoter", b =>
+                {
+                    b.HasOne("PortalSantaCasa.Server.Entities.SipatElection", null)
+                        .WithMany()
+                        .HasForeignKey("ElectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
