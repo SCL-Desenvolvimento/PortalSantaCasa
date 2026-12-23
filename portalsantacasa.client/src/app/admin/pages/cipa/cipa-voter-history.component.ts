@@ -4,23 +4,23 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, of, startWith, Subject, switchMap } from 'rxjs';
-import { SipatService, sipatErrorMessage } from '../../../core/services/sipat.service';
-import { formatSipatDate, SipatVoterHistory, SipatVoterHistoryEntry } from '../../../models/sipat.model';
+import { CipaService, cipaErrorMessage } from '../../../core/services/cipa.service';
+import { formatCipaDate, CipaVoterHistory, CipaVoterHistoryEntry } from '../../../models/cipa.model';
 
 @Component({
-  selector: 'app-sipat-voter-history',
+  selector: 'app-cipa-voter-history',
   imports: [FormsModule, RouterLink],
-  templateUrl: './sipat-voter-history.component.html',
-  styleUrl: './sipat-voter-history.component.css'
+  templateUrl: './cipa-voter-history.component.html',
+  styleUrl: './cipa-voter-history.component.css'
 })
-export class SipatVoterHistoryComponent implements OnInit {
+export class CipaVoterHistoryComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
   readonly pageSizes = [10, 25, 50];
   pageSize = 10;
-  readonly formatDate = formatSipatDate;
-  history: SipatVoterHistory | null = null;
-  filteredVoters: SipatVoterHistoryEntry[] = [];
+  readonly formatDate = formatCipaDate;
+  history: CipaVoterHistory | null = null;
+  filteredVoters: CipaVoterHistoryEntry[] = [];
   search = '';
   currentPage = 1;
   loading = true;
@@ -28,7 +28,7 @@ export class SipatVoterHistoryComponent implements OnInit {
   exporting = false;
   exportError = '';
 
-  constructor(private route: ActivatedRoute, private service: SipatService) {}
+  constructor(private route: ActivatedRoute, private service: CipaService) {}
 
   ngOnInit(): void {
     this.route.paramMap.pipe(
@@ -48,7 +48,7 @@ export class SipatVoterHistoryComponent implements OnInit {
           }
           return this.service.getVoterHistory(electionId).pipe(
             catchError((error: HttpErrorResponse) => {
-              this.errorMessage = sipatErrorMessage(error, 'Não foi possível carregar o histórico de votação. Tente novamente.');
+              this.errorMessage = cipaErrorMessage(error, 'Não foi possível carregar o histórico de votação. Tente novamente.');
               return of(null);
             }),
             finalize(() => this.loading = false)
@@ -69,7 +69,7 @@ export class SipatVoterHistoryComponent implements OnInit {
 
   get total(): number { return this.history?.voters.length ?? 0; }
   get totalPages(): number { return Math.max(1, Math.ceil(this.filteredVoters.length / this.pageSize)); }
-  get visibleVoters(): SipatVoterHistoryEntry[] {
+  get visibleVoters(): CipaVoterHistoryEntry[] {
     return this.filteredVoters.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize);
   }
 
@@ -94,7 +94,7 @@ export class SipatVoterHistoryComponent implements OnInit {
     this.currentPage = 1;
   }
 
-  voterName(voter: SipatVoterHistoryEntry): string {
+  voterName(voter: CipaVoterHistoryEntry): string {
     return voter.name || (this.history?.directoryUnavailable ? 'Consulta indisponível' : 'Cadastro não identificado no RH');
   }
 

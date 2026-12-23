@@ -6,9 +6,10 @@ using PortalSantaCasa.Server.Services;
 namespace PortalSantaCasa.Server.Controllers;
 
 [ApiController]
+[Route("api/cipa")]
 [Route("api/sipat")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class SipatController(SipatVotingService service) : ControllerBase
+public class CipaController(CipaVotingService service) : ControllerBase
 {
     [AllowAnonymous]
     [HttpGet("status")]
@@ -20,22 +21,22 @@ public class SipatController(SipatVotingService service) : ControllerBase
     public async Task<IActionResult> GetCandidates(int electionId, CancellationToken cancellationToken)
     {
         try { return Ok(await service.GetCandidatesAsync(electionId, cancellationToken)); }
-        catch (SipatVotingException ex) { return VotingError(ex); }
+        catch (CipaVotingException ex) { return VotingError(ex); }
     }
 
     [AllowAnonymous]
     [HttpPost("identify")]
-    public async Task<IActionResult> Identify(SipatIdentificationDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Identify(CipaIdentificationDto dto, CancellationToken cancellationToken)
     {
         try { return Ok(await service.IdentifyAsync(dto.ElectionId, dto.Chapa, cancellationToken)); }
         catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
         catch (EmployeeDirectoryUnavailableException ex) { return StatusCode(503, new { error = ex.Message }); }
-        catch (SipatVotingException ex) { return VotingError(ex); }
+        catch (CipaVotingException ex) { return VotingError(ex); }
     }
 
     [AllowAnonymous]
     [HttpPost("vote")]
-    public async Task<IActionResult> Vote(SipatVoteDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Vote(CipaVoteDto dto, CancellationToken cancellationToken)
     {
         try
         {
@@ -44,7 +45,7 @@ public class SipatController(SipatVotingService service) : ControllerBase
         }
         catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
         catch (EmployeeDirectoryUnavailableException ex) { return StatusCode(503, new { error = ex.Message }); }
-        catch (SipatVotingException ex) { return VotingError(ex); }
+        catch (CipaVotingException ex) { return VotingError(ex); }
     }
 
     [Authorize(Roles = "admin,Admin")]
@@ -54,16 +55,16 @@ public class SipatController(SipatVotingService service) : ControllerBase
 
     [Authorize(Roles = "admin,Admin")]
     [HttpPost("admin/elections")]
-    public async Task<IActionResult> CreateElection(SipatElectionInputDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateElection(CipaElectionInputDto dto, CancellationToken cancellationToken)
     {
         try { return StatusCode(201, await service.SaveElectionAsync(null, dto, cancellationToken)); }
         catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
-        catch (SipatVotingException ex) { return VotingError(ex); }
+        catch (CipaVotingException ex) { return VotingError(ex); }
     }
 
     [Authorize(Roles = "admin,Admin")]
     [HttpPut("admin/elections/{electionId:int}")]
-    public async Task<IActionResult> UpdateElection(int electionId, SipatElectionInputDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateElection(int electionId, CipaElectionInputDto dto, CancellationToken cancellationToken)
     {
         try
         {
@@ -71,7 +72,7 @@ public class SipatController(SipatVotingService service) : ControllerBase
             return election is null ? NotFound() : Ok(election);
         }
         catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
-        catch (SipatVotingException ex) { return VotingError(ex); }
+        catch (CipaVotingException ex) { return VotingError(ex); }
     }
 
     [Authorize(Roles = "admin,Admin")]
@@ -94,16 +95,16 @@ public class SipatController(SipatVotingService service) : ControllerBase
 
     [Authorize(Roles = "admin,Admin")]
     [HttpPost("admin/elections/{electionId:int}/candidates")]
-    public async Task<IActionResult> Create(int electionId, [FromForm] SipatCandidateInputDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(int electionId, [FromForm] CipaCandidateInputDto dto, CancellationToken cancellationToken)
     {
         try { return StatusCode(201, await service.CreateAsync(electionId, dto, cancellationToken)); }
         catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
-        catch (SipatVotingException ex) { return VotingError(ex); }
+        catch (CipaVotingException ex) { return VotingError(ex); }
     }
 
     [Authorize(Roles = "admin,Admin")]
     [HttpPut("admin/elections/{electionId:int}/candidates/{id:int}")]
-    public async Task<IActionResult> Update(int electionId, int id, [FromForm] SipatCandidateInputDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Update(int electionId, int id, [FromForm] CipaCandidateInputDto dto, CancellationToken cancellationToken)
     {
         try
         {
@@ -111,7 +112,7 @@ public class SipatController(SipatVotingService service) : ControllerBase
             return candidate is null ? NotFound() : Ok(candidate);
         }
         catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
-        catch (SipatVotingException ex) { return VotingError(ex); }
+        catch (CipaVotingException ex) { return VotingError(ex); }
     }
 
     [Authorize(Roles = "admin,Admin")]
@@ -119,10 +120,10 @@ public class SipatController(SipatVotingService service) : ControllerBase
     public async Task<IActionResult> Delete(int electionId, int id, CancellationToken cancellationToken)
     {
         try { return await service.DeleteAsync(electionId, id, cancellationToken) ? NoContent() : NotFound(); }
-        catch (SipatVotingException ex) { return VotingError(ex); }
+        catch (CipaVotingException ex) { return VotingError(ex); }
     }
 
-    private IActionResult VotingError(SipatVotingException ex) => ex.Code is "employee_not_found" or "election_not_found"
+    private IActionResult VotingError(CipaVotingException ex) => ex.Code is "employee_not_found" or "election_not_found"
         ? NotFound(new { error = ex.Message, code = ex.Code })
         : Conflict(new { error = ex.Message, code = ex.Code });
 }

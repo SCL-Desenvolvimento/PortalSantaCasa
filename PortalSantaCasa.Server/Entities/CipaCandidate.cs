@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PortalSantaCasa.Server.Entities;
 
-public class SipatCandidate
+public class CipaCandidate
 {
     public int Id { get; set; }
     public int ElectionId { get; set; }

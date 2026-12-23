@@ -1,5 +1,5 @@
 :host { display: block; }
-.sipat-page { display: grid; justify-items: center; align-items: start; padding: clamp(8px, 2.5vh, 28px) 0 40px; }
+.cipa-page { display: grid; justify-items: center; align-items: start; padding: clamp(8px, 2.5vh, 28px) 0 40px; }
 .voting-panel { width: min(100%, 560px); padding: clamp(24px, 4vw, 44px); background: var(--public-surface); border: 1px solid var(--public-border-strong); border-radius: var(--public-radius-xl); box-shadow: var(--public-shadow-card); }
 .ballot-panel { width: min(100%, 950px); padding: 24px 30px; }
 .voting-heading { text-align: center; }
@@ -65,7 +65,7 @@
 .result-state p, .voting-state p { margin: 0; font-size: 16px; line-height: 1.55; }
 .result-state .voting-button { margin-top: 10px; }
 @media (max-width: 600px) {
-  .sipat-page { padding: 8px 0 28px; }
+  .cipa-page { padding: 8px 0 28px; }
   .voting-panel { padding: 25px 18px; border-radius: 16px; }
   .ballot-panel { padding: 20px 14px; }
   .ballot-panel .ballot-icon { font-size: 36px; margin-bottom: 8px; }

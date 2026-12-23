@@ -1,8 +1,8 @@
-<section class="sipat-admin">
+<section class="cipa-admin">
   <header class="page-header">
     <div class="header-content">
       <div>
-        <h1 class="page-title"><i class="fas fa-check-to-slot" aria-hidden="true"></i> Gerenciar Votações SIPAT</h1>
+        <h1 class="page-title"><i class="fas fa-check-to-slot" aria-hidden="true"></i> Gerenciar Votações CIPA</h1>
         <p class="page-subtitle">Organize as edições, defina o período de votação e acompanhe os resultados.</p>
       </div>
       @if (selectedElection) {
@@ -37,9 +37,9 @@
     </div>
     <div class="toolbar-actions">
       <button type="button" class="btn btn-secondary" (click)="load(); loadElections()" [disabled]="loading || showForm || showElectionForm || deletingId !== null"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button>
-      <a class="btn btn-secondary" [routerLink]="['/admin/sipat', election.id, 'historico']"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Histórico de votação</a>
+      <a class="btn btn-secondary" [routerLink]="['/admin/cipa', election.id, 'historico']"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Histórico de votação</a>
       @if (election.status === 'open') {
-        <a class="btn btn-primary-modern" routerLink="/sipat"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Acessar votação</a>
+        <a class="btn btn-primary-modern" routerLink="/cipa"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Acessar votação</a>
       }
     </div>
   </div>
@@ -87,7 +87,7 @@
             <h3>{{ election.title }}</h3>
             <div class="election-card-dates"><span><i class="fas fa-calendar-day" aria-hidden="true"></i><span>Início<strong>{{ formatDate(election.startsAtUtc) }}</strong></span></span><span><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Término<strong>{{ formatDate(election.endsAtUtc) }}</strong></span></span></div>
             <div class="election-metrics"><span><i class="fas fa-users" aria-hidden="true"></i> <strong>{{ election.candidateCount }}</strong> {{ election.candidateCount === 1 ? 'candidato' : 'candidatos' }}</span><span><i class="fas fa-check" aria-hidden="true"></i> <strong>{{ election.voteCount }}</strong> {{ election.voteCount === 1 ? 'voto' : 'votos' }}</span></div>
-            <a class="election-history-link" [routerLink]="['/admin/sipat', election.id, 'historico']" [attr.aria-label]="'Histórico de votação de ' + election.title"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Histórico de votação <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+            <a class="election-history-link" [routerLink]="['/admin/cipa', election.id, 'historico']" [attr.aria-label]="'Histórico de votação de ' + election.title"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Histórico de votação <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
             <div class="election-card-actions">
               <button class="btn-primary-modern" type="button" (click)="openElection(election)" [disabled]="showElectionForm || deletingElectionId !== null">Gerenciar candidatos <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
               <button class="action-btn edit" type="button" (click)="editElection(election)" title="Editar votação" [attr.aria-label]="'Editar ' + election.title" [disabled]="showElectionForm || deletingElectionId !== null"><i class="fas fa-edit" aria-hidden="true"></i></button>
@@ -108,7 +108,7 @@
         <div class="modal-body">
           <form #electionForm="ngForm" (ngSubmit)="saveElection(electionForm)">
             <fieldset class="candidate-fields" [disabled]="savingElection">
-              <div><label class="form-label" for="election-title">Nome da votação *</label><input class="form-control" id="election-title" name="title" [(ngModel)]="electionInput.title" required maxlength="160" placeholder="Ex.: SIPAT 2026"></div>
+              <div><label class="form-label" for="election-title">Nome da votação *</label><input class="form-control" id="election-title" name="title" [(ngModel)]="electionInput.title" required maxlength="160" placeholder="Ex.: CIPA 2026"></div>
               <div class="election-date-fields">
                 <div><label class="form-label" for="election-start">Data e hora de início *</label><input class="form-control" id="election-start" type="datetime-local" name="startsAt" [(ngModel)]="electionInput.startsAt" required step="60"></div>
                 <div><label class="form-label" for="election-end">Data e hora de término *</label><input class="form-control" id="election-end" type="datetime-local" name="endsAt" [(ngModel)]="electionInput.endsAt" [min]="electionInput.startsAt" required step="60"></div>

@@ -2,11 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { catchError, concat, expand, map, merge, Observable, of, shareReplay, Subject, switchMap, timeout, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { SipatAdminCandidate, SipatAdminElection, SipatAvailability, SipatCandidate, SipatElectionInput, SipatEmployee, SipatVoterHistory } from '../../models/sipat.model';
+import { CipaAdminCandidate, CipaAdminElection, CipaAvailability, CipaCandidate, CipaElectionInput, CipaEmployee, CipaVoterHistory } from '../../models/cipa.model';
 
 @Injectable({ providedIn: 'root' })
-export class SipatService {
-  private readonly apiUrl = `${environment.apiUrl}/sipat`;
+export class CipaService {
+  private readonly apiUrl = `${environment.apiUrl}/cipa`;
   private readonly refreshStatus = new Subject<void>();
 
   readonly availability$ = merge(of(undefined), this.refreshStatus).pipe(
@@ -24,53 +24,53 @@ export class SipatService {
 
   refreshAvailability(): void { this.refreshStatus.next(); }
 
-  private fetchAvailability(): Observable<SipatAvailability | null> {
-    return this.http.get<SipatAvailability>(`${this.apiUrl}/status`).pipe(timeout(10000), catchError(() => of(null)));
+  private fetchAvailability(): Observable<CipaAvailability | null> {
+    return this.http.get<CipaAvailability>(`${this.apiUrl}/status`).pipe(timeout(10000), catchError(() => of(null)));
   }
 
-  private nextStatusCheck(status: SipatAvailability | null): number {
+  private nextStatusCheck(status: CipaAvailability | null): number {
     const remaining = status?.nextChangeAt ? Date.parse(status.nextChangeAt) - Date.parse(status.serverTime) : 15000;
     return Math.max(250, Math.min(15000, remaining));
   }
 
-  getCandidates(electionId: number): Observable<SipatCandidate[]> {
-    return this.http.get<SipatCandidate[]>(`${this.apiUrl}/elections/${electionId}/candidates`);
+  getCandidates(electionId: number): Observable<CipaCandidate[]> {
+    return this.http.get<CipaCandidate[]>(`${this.apiUrl}/elections/${electionId}/candidates`);
   }
 
-  identify(electionId: number, chapa: string): Observable<SipatEmployee> {
-    return this.http.post<SipatEmployee>(`${this.apiUrl}/identify`, { electionId, chapa });
+  identify(electionId: number, chapa: string): Observable<CipaEmployee> {
+    return this.http.post<CipaEmployee>(`${this.apiUrl}/identify`, { electionId, chapa });
   }
 
   vote(electionId: number, chapa: string, candidateId: number): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/vote`, { electionId, chapa, candidateId });
   }
 
-  getAdminElections(): Observable<SipatAdminElection[]> {
-    return this.http.get<SipatAdminElection[]>(`${this.apiUrl}/admin/elections`);
+  getAdminElections(): Observable<CipaAdminElection[]> {
+    return this.http.get<CipaAdminElection[]>(`${this.apiUrl}/admin/elections`);
   }
 
-  saveElection(election: SipatElectionInput, id: number | null): Observable<SipatAdminElection> {
+  saveElection(election: CipaElectionInput, id: number | null): Observable<CipaAdminElection> {
     const url = `${this.apiUrl}/admin/elections`;
-    return id === null ? this.http.post<SipatAdminElection>(url, election)
-      : this.http.put<SipatAdminElection>(`${url}/${id}`, election);
+    return id === null ? this.http.post<CipaAdminElection>(url, election)
+      : this.http.put<CipaAdminElection>(`${url}/${id}`, election);
   }
 
   deleteElection(electionId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/admin/elections/${electionId}`);
   }
 
-  getAdminCandidates(electionId: number): Observable<SipatAdminCandidate[]> {
-    return this.http.get<SipatAdminCandidate[]>(`${this.apiUrl}/admin/elections/${electionId}/candidates`);
+  getAdminCandidates(electionId: number): Observable<CipaAdminCandidate[]> {
+    return this.http.get<CipaAdminCandidate[]>(`${this.apiUrl}/admin/elections/${electionId}/candidates`);
   }
 
-  getVoterHistory(electionId: number): Observable<SipatVoterHistory> {
-    return this.http.get<SipatVoterHistory>(`${this.apiUrl}/admin/elections/${electionId}/voters`);
+  getVoterHistory(electionId: number): Observable<CipaVoterHistory> {
+    return this.http.get<CipaVoterHistory>(`${this.apiUrl}/admin/elections/${electionId}/voters`);
   }
 
-  save(electionId: number, candidate: FormData, id: number | null): Observable<SipatAdminCandidate> {
+  save(electionId: number, candidate: FormData, id: number | null): Observable<CipaAdminCandidate> {
     const url = `${this.apiUrl}/admin/elections/${electionId}/candidates`;
-    return id === null ? this.http.post<SipatAdminCandidate>(url, candidate)
-      : this.http.put<SipatAdminCandidate>(`${url}/${id}`, candidate);
+    return id === null ? this.http.post<CipaAdminCandidate>(url, candidate)
+      : this.http.put<CipaAdminCandidate>(`${url}/${id}`, candidate);
   }
 
   delete(electionId: number, id: number): Observable<void> {
@@ -80,7 +80,7 @@ export class SipatService {
   photoUrl(path: string): string { return `${environment.serverUrl}${path}`; }
 }
 
-export function sipatErrorMessage(error: HttpErrorResponse, fallback: string): string {
+export function cipaErrorMessage(error: HttpErrorResponse, fallback: string): string {
   if (error.status === 429) return 'Muitas tentativas. Aguarde um momento e tente novamente.';
   return typeof error.error?.error === 'string' ? error.error.error : fallback;
 }

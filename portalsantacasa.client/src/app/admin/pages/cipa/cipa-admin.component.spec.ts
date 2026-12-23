@@ -6,16 +6,16 @@ import { of, Subject } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
 import { AuthService } from '../../../core/services/auth.service';
-import { SipatService } from '../../../core/services/sipat.service';
-import { SipatAdminCandidate, SipatAdminElection, SipatAvailability } from '../../../models/sipat.model';
-import { SipatAdminComponent } from './sipat-admin.component';
+import { CipaService } from '../../../core/services/cipa.service';
+import { CipaAdminCandidate, CipaAdminElection, CipaAvailability } from '../../../models/cipa.model';
+import { CipaAdminComponent } from './cipa-admin.component';
 
-describe('SipatAdminComponent candidate list', () => {
-  let fixture: ComponentFixture<SipatAdminComponent>;
-  let availability: Subject<SipatAvailability>;
-  const candidate: SipatAdminCandidate = { id: 1, name: 'Candidato', position: 'Cargo', photoUrl: 'photo.png', voteCount: 0 };
-  const election: SipatAdminElection = {
-    id: 1, title: 'SIPAT 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z',
+describe('CipaAdminComponent candidate list', () => {
+  let fixture: ComponentFixture<CipaAdminComponent>;
+  let availability: Subject<CipaAvailability>;
+  const candidate: CipaAdminCandidate = { id: 1, name: 'Candidato', position: 'Cargo', photoUrl: 'photo.png', voteCount: 0 };
+  const election: CipaAdminElection = {
+    id: 1, title: 'CIPA 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z',
     status: 'scheduled', candidateCount: 1, voteCount: 0
   };
   const saveCandidate = vi.fn();
@@ -23,25 +23,25 @@ describe('SipatAdminComponent candidate list', () => {
   const deleteElection = vi.fn();
   const refreshAvailability = vi.fn();
   let role: string;
-  let elections: SipatAdminElection[];
+  let elections: CipaAdminElection[];
 
   beforeEach(() => {
-    availability = new Subject<SipatAvailability>();
+    availability = new Subject<CipaAvailability>();
     saveCandidate.mockClear();
     deleteCandidate.mockClear();
     deleteElection.mockReset();
     refreshAvailability.mockClear();
     role = 'admin';
     elections = [election];
-    TestBed.configureTestingModule({ imports: [SipatAdminComponent, RouterTestingModule], providers: [
-      { provide: SipatService, useValue: {
+    TestBed.configureTestingModule({ imports: [CipaAdminComponent, RouterTestingModule], providers: [
+      { provide: CipaService, useValue: {
         availability$: availability, getAdminElections: () => of(elections), getAdminCandidates: () => of([candidate]),
         photoUrl: (path: string) => path, save: saveCandidate, delete: deleteCandidate, deleteElection, refreshAvailability
       } },
       { provide: AuthService, useValue: { getUserInfo: () => role } },
       { provide: ToastrService, useValue: { error: vi.fn(), success: vi.fn() } }
     ] });
-    fixture = TestBed.createComponent(SipatAdminComponent);
+    fixture = TestBed.createComponent(CipaAdminComponent);
     fixture.detectChanges();
     fixture.componentInstance.openElection(election);
     fixture.detectChanges();
@@ -53,7 +53,7 @@ describe('SipatAdminComponent candidate list', () => {
     const component = fixture.componentInstance;
     component.backToElections();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[aria-label="Excluir votação SIPAT 2026"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Excluir votação CIPA 2026"]')).toBeNull();
     const confirmation = vi.spyOn(Swal, 'fire');
     await component.removeElection(election);
     expect(confirmation).not.toHaveBeenCalled();
@@ -63,12 +63,12 @@ describe('SipatAdminComponent candidate list', () => {
   it.each(['scheduled', 'open', 'closed'] as const)('permits a superadmin to remove a %s election after confirmation', async status => {
     role = 'SuperAdmin';
     const target = { ...election, status, voteCount: status === 'scheduled' ? 0 : 3 };
-    const other = { ...election, id: 2, title: 'SIPAT 2027' };
+    const other = { ...election, id: 2, title: 'CIPA 2027' };
     elections = [target, other];
     const component = fixture.componentInstance;
     component.backToElections();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[aria-label="Excluir votação SIPAT 2026"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Excluir votação CIPA 2026"]')).not.toBeNull();
     const confirmation = vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: false, isDenied: false, isDismissed: true });
     await component.removeElection(target);
     expect(deleteElection).not.toHaveBeenCalled();

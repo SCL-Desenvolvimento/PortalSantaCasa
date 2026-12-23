@@ -3,22 +3,22 @@ import { ComponentTestModule } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { SipatService } from '../../core/services/sipat.service';
-import { SipatAvailability } from '../../models/sipat.model';
+import { CipaService } from '../../core/services/cipa.service';
+import { CipaAvailability } from '../../models/cipa.model';
 
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
     let component: HeaderComponent;
     let fixture: ComponentFixture<HeaderComponent>;
-    let availability: BehaviorSubject<SipatAvailability | null>;
+    let availability: BehaviorSubject<CipaAvailability | null>;
 
     beforeEach(async () => {
-        availability = new BehaviorSubject<SipatAvailability | null>(null);
+        availability = new BehaviorSubject<CipaAvailability | null>(null);
         await TestBed.configureTestingModule({
             imports: [ComponentTestModule],
             declarations: [HeaderComponent],
-            providers: [{ provide: SipatService, useValue: { availability$: availability.asObservable() } }]
+            providers: [{ provide: CipaService, useValue: { availability$: availability.asObservable() } }]
         })
             .compileComponents();
 
@@ -31,10 +31,10 @@ describe('HeaderComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('shows the SIPAT navigation only while an election is open', () => {
-        const navItem = () => fixture.nativeElement.querySelector('a[href="/sipat"]');
+    it('shows the CIPA navigation only while an election is open', () => {
+        const navItem = () => fixture.nativeElement.querySelector('a[href="/cipa"]');
         expect(navItem()).toBeNull();
-        availability.next({ election: { id: 1, title: 'SIPAT 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z' }, serverTime: '2026-12-22T13:30:00Z', nextChangeAt: '2026-12-22T14:00:00Z' });
+        availability.next({ election: { id: 1, title: 'CIPA 2026', startsAtUtc: '2026-12-22T13:00:00Z', endsAtUtc: '2026-12-22T14:00:00Z' }, serverTime: '2026-12-22T13:30:00Z', nextChangeAt: '2026-12-22T14:00:00Z' });
         fixture.detectChanges();
         expect(navItem()).not.toBeNull();
         availability.next({ election: null, serverTime: '2026-12-22T14:00:00Z', nextChangeAt: null });

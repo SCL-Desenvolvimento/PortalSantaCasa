@@ -15,7 +15,7 @@ import { RoleGuard } from './core/guards/role.guard';
 import { FormsComponent } from './pages/forms/forms.component';
 import { EventDetailComponent } from './pages/event-detail/event-detail.component';
 import { BenefitsComponent } from './pages/benefits/benefits.component';
-import { SipatVotingComponent } from './pages/sipat-voting/sipat-voting.component';
+import { CipaVotingComponent } from './pages/cipa-voting/cipa-voting.component';
 
 const routes: Routes = [
   {
@@ -31,7 +31,8 @@ const routes: Routes = [
       { path: 'evento/:id', component: EventDetailComponent },
       { path: 'formularios', component: FormsComponent },
       { path: 'beneficios', component: BenefitsComponent },
-      { path: 'sipat', component: SipatVotingComponent },
+      { path: 'cipa', component: CipaVotingComponent },
+      { path: 'sipat', redirectTo: 'cipa', pathMatch: 'full' },
       {
         path: 'games',
         loadChildren: () => import('./pages/games/games.module').then(m => m.GamesModule)
