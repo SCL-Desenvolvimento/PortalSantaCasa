@@ -16,7 +16,8 @@ import { formatSipatDate, SipatVoterHistory, SipatVoterHistoryEntry } from '../.
 export class SipatVoterHistoryComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
-  readonly pageSize = 25;
+  readonly pageSizes = [10, 25, 50];
+  pageSize = 10;
   readonly formatDate = formatSipatDate;
   history: SipatVoterHistory | null = null;
   filteredVoters: SipatVoterHistoryEntry[] = [];
@@ -24,6 +25,8 @@ export class SipatVoterHistoryComponent implements OnInit {
   currentPage = 1;
   loading = true;
   errorMessage = '';
+  exporting = false;
+  exportError = '';
 
   constructor(private route: ActivatedRoute, private service: SipatService) {}
 
@@ -35,6 +38,7 @@ export class SipatVoterHistoryComponent implements OnInit {
         return this.refresh.pipe(startWith(undefined), switchMap(() => {
           this.loading = true;
           this.errorMessage = '';
+          this.exportError = '';
           this.history = null;
           this.filteredVoters = [];
           if (!Number.isInteger(electionId) || electionId <= 0) {
@@ -82,6 +86,39 @@ export class SipatVoterHistoryComponent implements OnInit {
 
   changePage(page: number): void {
     if (page >= 1 && page <= this.totalPages) this.currentPage = page;
+  }
+
+  changePageSize(size: number): void {
+    if (!this.pageSizes.includes(size)) return;
+    this.pageSize = size;
+    this.currentPage = 1;
+  }
+
+  voterName(voter: SipatVoterHistoryEntry): string {
+    return voter.name || (this.history?.directoryUnavailable ? 'Consulta indisponível' : 'Cadastro não identificado no RH');
+  }
+
+  async exportSpreadsheet(): Promise<void> {
+    if (!this.history || this.loading || this.exporting || !this.filteredVoters.length) return;
+    this.exporting = true;
+    this.exportError = '';
+    const title = this.normalize(this.history.election.title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const fileName = `historico-${title || `votacao-${this.history.election.id}`}.xlsx`;
+    const rows = this.filteredVoters.map(voter => [voter.chapa, this.voterName(voter), voter.sector || '—']
+      .map(value => ({ value, type: String })));
+    const header = ['Chapa (RE)', 'Nome do colaborador', 'Setor']
+      .map(value => ({ value, type: String, fontWeight: 'bold' as const, backgroundColor: '#e6f3f8' }));
+
+    try {
+      const { default: writeExcelFile } = await import('write-excel-file/browser');
+      await writeExcelFile([header, ...rows], {
+        sheet: 'Participantes', columns: [{ width: 18 }, { width: 46 }, { width: 32 }]
+      }).toFile(fileName);
+    } catch {
+      this.exportError = 'Não foi possível exportar a planilha. Tente novamente.';
+    } finally {
+      this.exporting = false;
+    }
   }
 
   private normalize(value: string): string { return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR'); }

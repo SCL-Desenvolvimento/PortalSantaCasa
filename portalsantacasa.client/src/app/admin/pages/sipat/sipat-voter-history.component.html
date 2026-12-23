@@ -36,14 +36,18 @@
           <i class="fas fa-search" aria-hidden="true"></i>
           <input id="history-search" type="search" [ngModel]="search" (ngModelChange)="applyFilter($event)" placeholder="Buscar por nome, chapa ou setor...">
         </div>
-        <button class="btn btn-secondary" type="button" (click)="load()"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button>
+        <div class="history-toolbar-actions">
+          <button class="btn btn-secondary" type="button" (click)="load()"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button>
+          <button class="btn history-export-btn" type="button" (click)="exportSpreadsheet()" [disabled]="exporting || !filteredVoters.length" title="Exportar todos os colaboradores da busca, incluindo as demais páginas"><i class="fas" [class.fa-file-excel]="!exporting" [class.fa-spinner]="exporting" [class.fa-spin]="exporting" aria-hidden="true"></i> {{ exporting ? 'Exportando...' : 'Exportar Excel' }}</button>
+        </div>
       </div>
+      @if (exportError) { <p class="history-export-error" role="alert">{{ exportError }}</p> }
       <div class="table-responsive">
         <table class="history-table">
           <thead><tr><th scope="col">Chapa (RE)</th><th scope="col">Nome do colaborador</th><th scope="col">Setor</th></tr></thead>
           <tbody>
             @for (voter of visibleVoters; track voter.chapa) {
-              <tr><td class="history-chapa">{{ voter.chapa }}</td><td>{{ voter.name || (data.directoryUnavailable ? 'Consulta indisponível' : 'Cadastro não identificado no RH') }}</td><td>{{ voter.sector || '—' }}</td></tr>
+              <tr><td class="history-chapa">{{ voter.chapa }}</td><td>{{ voterName(voter) }}</td><td>{{ voter.sector || '—' }}</td></tr>
             } @empty {
               <tr><td colspan="3" class="history-empty"><i class="fas fa-users" aria-hidden="true"></i><strong>{{ total ? 'Nenhum colaborador encontrado' : 'Nenhum voto registrado' }}</strong><span>{{ total ? 'Tente ajustar a busca.' : 'Os colaboradores que votarem nesta edição aparecerão aqui.' }}</span></td></tr>
             }
@@ -51,6 +55,12 @@
         </table>
       </div>
       <footer class="history-pagination">
+        <div class="history-page-size">
+          <label for="history-page-size">Registros por página</label>
+          <select id="history-page-size" class="form-select" [ngModel]="pageSize" (ngModelChange)="changePageSize($event)">
+            @for (size of pageSizes; track size) { <option [ngValue]="size">{{ size }}</option> }
+          </select>
+        </div>
         <span role="status">Mostrando {{ firstVisible }}–{{ lastVisible }} de {{ filteredVoters.length }} {{ filteredVoters.length === 1 ? 'colaborador' : 'colaboradores' }}</span>
         @if (totalPages > 1) {
           <div class="history-page-controls">
