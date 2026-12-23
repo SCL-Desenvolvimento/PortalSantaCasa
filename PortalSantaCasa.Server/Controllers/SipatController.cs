@@ -79,6 +79,11 @@ public class SipatController(SipatVotingService service) : ControllerBase
     public async Task<IActionResult> GetAdminCandidates(int electionId, CancellationToken cancellationToken) =>
         Ok(await service.GetAdminCandidatesAsync(electionId, cancellationToken));
 
+    [Authorize(Roles = "superadmin,SuperAdmin")]
+    [HttpDelete("admin/elections/{electionId:int}")]
+    public async Task<IActionResult> DeleteElection(int electionId, CancellationToken cancellationToken) =>
+        await service.DeleteElectionAsync(electionId, cancellationToken) ? NoContent() : NotFound(new { error = "Votação não encontrada." });
+
     [Authorize(Roles = "admin,Admin")]
     [HttpGet("admin/elections/{electionId:int}/voters")]
     public async Task<IActionResult> GetVoterHistory(int electionId, CancellationToken cancellationToken)

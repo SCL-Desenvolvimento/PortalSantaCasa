@@ -8,7 +8,7 @@
       @if (selectedElection) {
         <button class="btn-primary-modern" type="button" (click)="edit()" [disabled]="!canManageCandidates || showForm || showElectionForm || loading || deletingId !== null" [title]="!canManageCandidates ? 'Cadastro disponível somente antes do início da votação' : 'Novo candidato'"><i class="fas fa-plus" aria-hidden="true"></i> Novo candidato</button>
       } @else {
-        <button class="btn-primary-modern" type="button" (click)="editElection()" [disabled]="showElectionForm || electionsLoading"><i class="fas fa-plus" aria-hidden="true"></i> Nova votação</button>
+        <button class="btn-primary-modern" type="button" (click)="editElection()" [disabled]="showElectionForm || electionsLoading || deletingElectionId !== null"><i class="fas fa-plus" aria-hidden="true"></i> Nova votação</button>
       }
     </div>
   </header>
@@ -72,7 +72,7 @@
     </div>
   }
   } @else {
-    <div class="elections-toolbar"><div><h2>Votações cadastradas</h2><small>Horário de Brasília</small></div><button class="btn btn-secondary" type="button" (click)="loadElections()" [disabled]="electionsLoading || showElectionForm"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button></div>
+    <div class="elections-toolbar"><div><h2>Votações cadastradas</h2><small>Horário de Brasília</small></div><button class="btn btn-secondary" type="button" (click)="loadElections()" [disabled]="electionsLoading || showElectionForm || deletingElectionId !== null"><i class="fas fa-sync-alt" aria-hidden="true"></i> Atualizar</button></div>
     @if (electionsLoading) {
       <div class="empty" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><p>Carregando votações...</p></div>
     } @else if (electionsError) {
@@ -88,7 +88,13 @@
             <div class="election-card-dates"><span><i class="fas fa-calendar-day" aria-hidden="true"></i><span>Início<strong>{{ formatDate(election.startsAtUtc) }}</strong></span></span><span><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Término<strong>{{ formatDate(election.endsAtUtc) }}</strong></span></span></div>
             <div class="election-metrics"><span><i class="fas fa-users" aria-hidden="true"></i> <strong>{{ election.candidateCount }}</strong> {{ election.candidateCount === 1 ? 'candidato' : 'candidatos' }}</span><span><i class="fas fa-check" aria-hidden="true"></i> <strong>{{ election.voteCount }}</strong> {{ election.voteCount === 1 ? 'voto' : 'votos' }}</span></div>
             <a class="election-history-link" [routerLink]="['/admin/sipat', election.id, 'historico']" [attr.aria-label]="'Histórico de votação de ' + election.title"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Histórico de votação <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
-            <div class="election-card-actions"><button class="btn-primary-modern" type="button" (click)="openElection(election)" [disabled]="showElectionForm">Gerenciar candidatos <i class="fas fa-arrow-right" aria-hidden="true"></i></button><button class="action-btn edit" type="button" (click)="editElection(election)" title="Editar votação" [attr.aria-label]="'Editar ' + election.title" [disabled]="showElectionForm"><i class="fas fa-edit" aria-hidden="true"></i></button></div>
+            <div class="election-card-actions">
+              <button class="btn-primary-modern" type="button" (click)="openElection(election)" [disabled]="showElectionForm || deletingElectionId !== null">Gerenciar candidatos <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              <button class="action-btn edit" type="button" (click)="editElection(election)" title="Editar votação" [attr.aria-label]="'Editar ' + election.title" [disabled]="showElectionForm || deletingElectionId !== null"><i class="fas fa-edit" aria-hidden="true"></i></button>
+              @if (canDeleteElection) {
+                <button class="action-btn delete" type="button" (click)="removeElection(election)" title="Excluir votação" [attr.aria-label]="'Excluir votação ' + election.title" [disabled]="showElectionForm || deletingElectionId !== null"><i class="fas" [class.fa-trash]="deletingElectionId !== election.id" [class.fa-spinner]="deletingElectionId === election.id" [class.fa-spin]="deletingElectionId === election.id" aria-hidden="true"></i></button>
+              }
+            </div>
           </article>
         }
       </div>

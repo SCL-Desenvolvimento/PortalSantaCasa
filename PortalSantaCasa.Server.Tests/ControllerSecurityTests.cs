@@ -27,6 +27,14 @@ public class ControllerSecurityTests
     }
 
     [Fact]
+    public void SipatElectionDeletionRequiresSuperadmin()
+    {
+        var action = typeof(SipatController).GetMethod(nameof(SipatController.DeleteElection))!;
+        Assert.Equal("superadmin,SuperAdmin", action.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
+        Assert.False(action.IsDefined(typeof(AllowAnonymousAttribute)));
+    }
+
+    [Fact]
     public void EveryWriteEndpointRequiresAuthenticationExceptExplicitPublicCollectionRoutes()
     {
         var allowedAnonymous = new HashSet<string> { "AuthController.Login", "PointsController.Register", "PublicAccessLogController.Create", "SipatController.Identify", "SipatController.Vote" };

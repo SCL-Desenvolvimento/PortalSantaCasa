@@ -81,6 +81,86 @@ public class SipatVotingTests
         Assert.All(unavailable.Voters, voter => Assert.Null(voter.Name));
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(60)]
+    public async Task DeleteElectionRemovesItsHistoryCandidatesAndPhotosAtAnyStage(int minutesAfterStart)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new PortalSantaCasaDbContext(new DbContextOptionsBuilder<PortalSantaCasaDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        var start = new DateTimeOffset(2026, 12, 22, 13, 0, 0, TimeSpan.Zero);
+        var clock = new AdjustableClock(start.AddHours(-3));
+        db.SipatElections.AddRange(Election(1, start, start.AddHours(1)), Election(2, start.AddHours(-2), start.AddHours(-1)));
+        await db.SaveChangesAsync();
+        var service = new SipatVotingService(db, new EmployeeDirectory(), clock);
+        var photos = new List<string>();
+        try
+        {
+            for (var electionId = 1; electionId <= 2; electionId++)
+            {
+                using var photo = new MemoryStream(Convert.FromHexString("89504E470D0A1A0A"));
+                var candidate = await service.CreateAsync(electionId, new SipatCandidateInputDto
+                {
+                    Name = "Candidato", Position = "Cargo", Photo = Image(photo, "foto.png", "image/png")
+                }, default);
+                photos.Add(candidate.PhotoUrl);
+            }
+            clock.Current = start.AddHours(-2);
+            var otherCandidateId = await db.SipatCandidates.Where(c => c.ElectionId == 2).Select(c => c.Id).SingleAsync();
+            await service.VoteAsync(new SipatVoteDto { ElectionId = 2, CandidateId = otherCandidateId, Chapa = "12" }, default);
+            var candidateId = await db.SipatCandidates.Where(c => c.ElectionId == 1).Select(c => c.Id).SingleAsync();
+            if (minutesAfterStart >= 0)
+            {
+                clock.Current = start;
+                await service.VoteAsync(new SipatVoteDto { ElectionId = 1, CandidateId = candidateId, Chapa = "12" }, default);
+            }
+            clock.Current = start.AddMinutes(minutesAfterStart);
+
+            Assert.True(await service.DeleteElectionAsync(1, default));
+            Assert.False(await service.DeleteElectionAsync(1, default));
+            Assert.Null(await service.GetVoterHistoryAsync(1, default));
+            Assert.Empty(await service.GetAdminCandidatesAsync(1, default));
+            Assert.Equal(2, (await service.GetAdminElectionsAsync(default)).Single().Id);
+            Assert.Equal(2, (await db.SipatVoters.AsNoTracking().SingleAsync()).ElectionId);
+            Assert.Equal(1, (await service.GetAdminCandidatesAsync(2, default)).Single().VoteCount);
+            Assert.False(File.Exists(photos[0]));
+            Assert.True(File.Exists(photos[1]));
+            if (minutesAfterStart == 0)
+            {
+                Assert.Null((await service.GetAvailabilityAsync(default)).Election);
+                Assert.Equal("election_closed", (await Assert.ThrowsAsync<SipatVotingException>(() =>
+                    service.VoteAsync(new SipatVoteDto { ElectionId = 1, CandidateId = candidateId, Chapa = "12" }, default))).Code);
+            }
+        }
+        finally
+        {
+            foreach (var photo in photos) UploadStorage.DeleteIfExists(photo, "Sipat");
+        }
+    }
+
+    [Fact]
+    public async Task DeleteElectionRollsBackHistoryAndCandidatesIfElectionDeletionFails()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new PortalSantaCasaDbContext(new DbContextOptionsBuilder<PortalSantaCasaDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        db.SipatElections.Add(OpenElection());
+        db.SipatCandidates.Add(Candidate(1));
+        db.SipatVoters.Add(new SipatVoter { ElectionId = 1, Chapa = "00012" });
+        await db.SaveChangesAsync();
+        await db.Database.ExecuteSqlRawAsync("CREATE TRIGGER prevent_election_delete BEFORE DELETE ON sipat_elections BEGIN SELECT RAISE(ABORT, 'test failure'); END;");
+        var service = new SipatVotingService(db, new EmployeeDirectory());
+
+        await Assert.ThrowsAsync<SqliteException>(() => service.DeleteElectionAsync(1, default));
+        Assert.Equal(1, await db.SipatElections.CountAsync());
+        Assert.Equal(1, await db.SipatCandidates.CountAsync());
+        Assert.Equal(1, await db.SipatVoters.CountAsync());
+    }
+
     [Fact]
     public async Task InvalidCandidateOrUnknownChapaDoesNotConsumeVote()
     {
