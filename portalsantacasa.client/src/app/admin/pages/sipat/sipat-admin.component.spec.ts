@@ -1,9 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgForm } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, Subject } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
+import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
+import { AuthService } from '../../../core/services/auth.service';
 import { SipatService } from '../../../core/services/sipat.service';
 import { SipatAdminCandidate, SipatAdminElection, SipatAvailability } from '../../../models/sipat.model';
 import { SipatAdminComponent } from './sipat-admin.component';
@@ -18,22 +20,68 @@ describe('SipatAdminComponent candidate list', () => {
   };
   const saveCandidate = vi.fn();
   const deleteCandidate = vi.fn();
+  const deleteElection = vi.fn();
+  const refreshAvailability = vi.fn();
+  let role: string;
+  let elections: SipatAdminElection[];
 
   beforeEach(() => {
     availability = new Subject<SipatAvailability>();
     saveCandidate.mockClear();
     deleteCandidate.mockClear();
+    deleteElection.mockReset();
+    refreshAvailability.mockClear();
+    role = 'admin';
+    elections = [election];
     TestBed.configureTestingModule({ imports: [SipatAdminComponent, RouterTestingModule], providers: [
       { provide: SipatService, useValue: {
-        availability$: availability, getAdminElections: () => of([election]), getAdminCandidates: () => of([candidate]),
-        photoUrl: (path: string) => path, save: saveCandidate, delete: deleteCandidate
+        availability$: availability, getAdminElections: () => of(elections), getAdminCandidates: () => of([candidate]),
+        photoUrl: (path: string) => path, save: saveCandidate, delete: deleteCandidate, deleteElection, refreshAvailability
       } },
+      { provide: AuthService, useValue: { getUserInfo: () => role } },
       { provide: ToastrService, useValue: { error: vi.fn(), success: vi.fn() } }
     ] });
     fixture = TestBed.createComponent(SipatAdminComponent);
     fixture.detectChanges();
     fixture.componentInstance.openElection(election);
     fixture.detectChanges();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('hides election deletion from regular administrators and blocks direct invocation', async () => {
+    const component = fixture.componentInstance;
+    component.backToElections();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[aria-label="Excluir votação SIPAT 2026"]')).toBeNull();
+    const confirmation = vi.spyOn(Swal, 'fire');
+    await component.removeElection(election);
+    expect(confirmation).not.toHaveBeenCalled();
+    expect(deleteElection).not.toHaveBeenCalled();
+  });
+
+  it.each(['scheduled', 'open', 'closed'] as const)('permits a superadmin to remove a %s election after confirmation', async status => {
+    role = 'SuperAdmin';
+    const target = { ...election, status, voteCount: status === 'scheduled' ? 0 : 3 };
+    const other = { ...election, id: 2, title: 'SIPAT 2027' };
+    elections = [target, other];
+    const component = fixture.componentInstance;
+    component.backToElections();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[aria-label="Excluir votação SIPAT 2026"]')).not.toBeNull();
+    const confirmation = vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: false, isDenied: false, isDismissed: true });
+    await component.removeElection(target);
+    expect(deleteElection).not.toHaveBeenCalled();
+
+    confirmation.mockResolvedValue({ isConfirmed: true, isDenied: false, isDismissed: false });
+    deleteElection.mockImplementation(() => {
+      elections = [other];
+      return of(undefined);
+    });
+    await component.removeElection(target);
+    expect(deleteElection).toHaveBeenCalledExactlyOnceWith(1);
+    expect(refreshAvailability).toHaveBeenCalledOnce();
+    expect(component.elections).toEqual([other]);
   });
 
   it.each(['open', 'closed'] as const)('disables add and remove with zero votes when the election is %s', async status => {

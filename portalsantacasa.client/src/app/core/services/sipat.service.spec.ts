@@ -58,4 +58,11 @@ describe('SipatService', () => {
     expect(request.request.method).toBe('GET');
     request.flush({ election: { id: 7, title: 'SIPAT 2026' }, voters: [], directoryUnavailable: false });
   });
+
+  it('deletes the selected election through the administrative API', () => {
+    service.deleteElection(7).subscribe();
+    const request = http.expectOne(`${base}/admin/elections/7`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

@@ -91,6 +91,23 @@ public class SipatVotingService(PortalSantaCasaDbContext context, IEmployeeDirec
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<bool> DeleteElectionAsync(int electionId, CancellationToken cancellationToken)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        var elections = context.SipatElections.Where(e => e.Id == electionId);
+        if (!await elections.AnyAsync(cancellationToken)) return false;
+
+        var candidates = context.SipatCandidates.Where(c => c.ElectionId == electionId);
+        var photos = await candidates.Select(c => c.PhotoUrl).Distinct().ToListAsync(cancellationToken);
+        await context.SipatVoters.Where(v => v.ElectionId == electionId).ExecuteDeleteAsync(cancellationToken);
+        await candidates.ExecuteDeleteAsync(cancellationToken);
+        await elections.ExecuteDeleteAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        foreach (var photo in photos) UploadStorage.DeleteIfExists(photo, PhotoDirectory);
+        return true;
+    }
+
     public async Task<List<SipatAdminCandidateDto>> GetAdminCandidatesAsync(int electionId, CancellationToken cancellationToken) =>
         await context.SipatCandidates.AsNoTracking().Where(c => c.ElectionId == electionId).OrderBy(c => c.Name).ThenBy(c => c.Id)
             .Select(c => new SipatAdminCandidateDto(c.Id, c.Name, c.Position, c.PhotoUrl, c.VoteCount))
@@ -167,6 +184,7 @@ public class SipatVotingService(PortalSantaCasaDbContext context, IEmployeeDirec
             context.Entry(voter).State = EntityState.Detached;
             if (await context.SipatVoters.AnyAsync(v => v.ElectionId == dto.ElectionId && v.Chapa == employee.Chapa, cancellationToken))
                 throw AlreadyVoted();
+            await RequireOpenAsync(dto.ElectionId, cancellationToken);
             throw;
         }
         finally

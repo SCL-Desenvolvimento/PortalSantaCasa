@@ -55,6 +55,10 @@ export class SipatService {
       : this.http.put<SipatAdminElection>(`${url}/${id}`, election);
   }
 
+  deleteElection(electionId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/admin/elections/${electionId}`);
+  }
+
   getAdminCandidates(electionId: number): Observable<SipatAdminCandidate[]> {
     return this.http.get<SipatAdminCandidate[]>(`${this.apiUrl}/admin/elections/${electionId}/candidates`);
   }

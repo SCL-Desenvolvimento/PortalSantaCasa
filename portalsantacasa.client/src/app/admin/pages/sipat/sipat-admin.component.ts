@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
+import { AuthService } from '../../../core/services/auth.service';
 import { SipatService, sipatErrorMessage } from '../../../core/services/sipat.service';
 import { formatSipatDate, SipatAdminCandidate, SipatAdminElection, SipatElectionInput, sipatDateInput } from '../../../models/sipat.model';
 
@@ -34,6 +35,7 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
   electionsError = false;
   showElectionForm = false;
   savingElection = false;
+  deletingElectionId: number | null = null;
   editingElectionId: number | null = null;
   electionInput: SipatElectionInput = { title: '', startsAt: '', endsAt: '' };
   electionError = '';
@@ -55,7 +57,7 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
   formError = '';
   brokenPhotos = new Set<number>();
 
-  constructor(readonly service: SipatService, private toastr: ToastrService) {}
+  constructor(readonly service: SipatService, private toastr: ToastrService, private auth: AuthService) {}
 
   ngOnInit(): void {
     this.loadElections();
@@ -74,6 +76,10 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
 
   get canManageCandidates(): boolean {
     return this.selectedElection?.status === 'scheduled' && this.selectedElection.voteCount === 0;
+  }
+
+  get canDeleteElection(): boolean {
+    return this.auth.getUserInfo('role')?.toLowerCase() === 'superadmin';
   }
 
   get filtered(): SipatAdminCandidate[] {
@@ -99,7 +105,7 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
   }
 
   openElection(election: SipatAdminElection): void {
-    if (this.loading || this.saving || this.deletingId !== null || this.showForm || this.showElectionForm) return;
+    if (this.loading || this.saving || this.deletingId !== null || this.deletingElectionId !== null || this.showForm || this.showElectionForm) return;
     this.selectedElection = election;
     this.search = '';
     this.candidates = [];
@@ -114,6 +120,7 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
   }
 
   editElection(election?: SipatAdminElection): void {
+    if (this.deletingElectionId !== null) return;
     this.dialogTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.editingElectionId = election?.id ?? null;
     this.electionInput = election ? { title: election.title, startsAt: sipatDateInput(election.startsAtUtc), endsAt: sipatDateInput(election.endsAtUtc) }
@@ -151,6 +158,30 @@ export class SipatAdminComponent implements OnInit, OnDestroy {
         this.toastr.success('Votação salva com sucesso!');
       },
       error: (error: HttpErrorResponse) => this.electionError = sipatErrorMessage(error, 'Não foi possível salvar a votação. Tente novamente.')
+    });
+  }
+
+  async removeElection(election: SipatAdminElection): Promise<void> {
+    if (!this.canDeleteElection || this.deletingElectionId !== null || this.showElectionForm || this.electionsLoading) return;
+    const result = await Swal.fire({
+      title: 'Excluir votação definitivamente?',
+      text: `A votação ${election.title} será excluída junto com todos os candidatos, fotos, resultados e histórico de participação. Esta ação é irreversível.`,
+      icon: 'warning', showCancelButton: true, confirmButtonText: 'Excluir votação', cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#b6362d', focusCancel: true
+    });
+    if (!result.isConfirmed || !this.canDeleteElection || this.deletingElectionId !== null || this.showElectionForm || this.selectedElection) return;
+    this.deletingElectionId = election.id;
+    this.service.deleteElection(election.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.deletingElectionId = null)).subscribe({
+      next: () => {
+        this.elections = this.elections.filter(item => item.id !== election.id);
+        this.loadElections();
+        this.service.refreshAvailability();
+        this.toastr.success('Votação e histórico excluídos com sucesso!');
+      },
+      error: (error: HttpErrorResponse) => {
+        this.toastr.error(sipatErrorMessage(error, 'Não foi possível excluir a votação. Tente novamente.'));
+        this.loadElections();
+      }
     });
   }
 
